@@ -125,7 +125,7 @@ def public_outline(record, targets):
             raise ValueError("takeaways 与实际分支不一致，核对缺失、多余或改名的分支")
         for key, group in groups.items():
             group["answer"] = label(takeaways, key)
-    return dict(root=root, title=title, answer=answer, groups=list(groups.values()),
+    return dict(root=root, title=title, answer=answer, groups=list(groups.values()), mediaKind=record.get("mediaKind"),
                 lead=record.get("lead", ""), note=record.get("note", ""))
 
 
@@ -176,23 +176,30 @@ def diagram(outline, href):
         f'<a class="mm-practice" href="#lab-{x["target"]}">{escape(x["term"])} · 换个条件试试 →</a>'
         for x in sorted(trials, key=lambda x: x["n"]))
     layout = "mm-both" if split else "mm-single"
-    name = "AI 专题导图" if outline.get("focus") else "课堂导图"
+    name = "AI 专题导图" if outline.get("focus") else "思维导图"
     hint = ("点节点看串讲与出处。编号按专题顺序排列，时间对应各自的原课。" if outline.get("focus") else
-            "点分支折叠或展开，点知识点看详解。编号按讲课顺序排列。")
-    aria = "专题思维导图" if outline.get("focus") else "课堂思维导图"
+            "点分支看小结，点节点读详解。编号按原始顺序排列。")
+    aria = "专题思维导图" if outline.get("focus") else "思维导图"
+    first = min((x for g in groups for x in g["leaves"]), key=lambda x: x["n"])
+    continuous = "#s-cards" if outline.get("mediaKind") else "#topics"
+    read = "" if outline.get("focus") else (
+        f'<a class="mm-start" href="#{first["target"]}">从头读 →</a>'
+        f'<a class="mm-scroll" href="{continuous}">浏览全文</a>')
     return (
         f'<div id="mindmap" data-book="{outline["book_id"]}" role="region" aria-label="{aria}">'
-        f'<div class="mm-bar"><b>{name}</b>'
+        f'<div class="mm-bar"><b>{name} <small>{len(groups)} 支 · {count} 点</small></b>'
+        '<input type="search" class="mm-search" placeholder="搜索节点与详解" aria-label="搜索节点与详解">'
         '<button type="button" class="mm-all">只看主干</button>'
         '<button type="button" class="mm-recall" aria-pressed="false">遮住结论</button>'
         f'<a class="mm-download" download="{escape(download_name(outline["title"]))}" '
         f'href="{escape(href)}">↓ Xmind</a></div>'
-        f'<div class="mm-tree {layout}">'
+        '<div class="mm-found" role="status" hidden></div>'
+        f'{takeaway}<div class="mm-tree {layout}">'
         '<svg class="mm-paths" aria-hidden="true"></svg>'
         f'<div class="mm-root">{escape(outline["root"])}</div>'
         f'<div class="mm-side mm-left">{"".join(sides[0])}</div>'
         f'<div class="mm-side mm-right">{"".join(sides[1])}</div></div>'
-        f'{takeaway}<div class="mm-hint">{hint}{exercises}</div></div>')
+        f'<div class="mm-hint"><span>{hint}</span>{read}{exercises}</div></div>')
 
 
 def map_assets():

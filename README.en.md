@@ -1,37 +1,40 @@
-# Lecture Notes for Codex
+# Lecture Notes · Read a recording as a mind map
 
-[中文说明](README.md) · [Download the offline demo](https://github.com/yuwenhan07/buaa-lecture/releases/download/v2026.12.27/lecture-demo.zip) · [Mobile preview](docs/390.png)
+[中文说明](README.md) · [Download all three demos](https://github.com/yuwenhan07/buaa-lecture/raw/refs/heads/main/examples/lecture-demos.zip) · [Reader preview](docs/reader.png) · [Mobile preview](docs/podcast.png)
 
-When I lose the thread of a derivation, I want to replay the step I missed. These two Codex skills organize a lecture into a map of questions, worked steps and self-tests. Each time link returns to the relevant explanation. Export a lecture as an editable Xmind file or combine several into a searchable course outline.
+Start with the main question and its answer. Open any node for the explanation, the example and the assumptions behind it. When a detail matters, play the relevant part of the recording. These two Codex skills produce a Chinese reading experience, with offline HTML and editable Xmind notes.
 
-![Fictional example of a matrix powers lesson with a mind map and a worked question](docs/1366.png)
+![An illustrated example with seven linked topics about two delivery routes](docs/1366.png)
 
-| Source | Skill | Requirements |
-| --- | --- | --- |
-| A Beihang classroom replay | [buaa-lecture](.agents/skills/buaa-lecture/SKILL.md) | Codex, Python 3.9+, a supported browser and your own authorized access to that class |
-| A local recording with optional slides | [lecture-study-pack](.agents/skills/lecture-study-pack/SKILL.md) | Codex, Python, FFmpeg and a browser. No university account required. |
+## Try it offline
 
-The interface and study materials are in Chinese. This is an independent project.
+Unzip the [demo pack](https://github.com/yuwenhan07/buaa-lecture/raw/refs/heads/main/examples/lecture-demos.zip) and open `index.html` in a browser. No account, server or Codex installation is needed. Keep the folder together. The [gallery](docs/gallery.png) contains three fictional examples.
 
-## Try a fictional lesson
+| Example | Try this |
+| --- | --- |
+| 60-second delivery video | Open node 6. The player cues the chart at 00:42 without starting playback. Node 7 lets you change the mix of orders. |
+| 56-second library podcast | Search for `铅笔` in the lesson and press Enter. Read the explanation or play the short clip. |
+| Matrix powers | Expand the derivation, test a different exponent and check the counterexample. All timestamps are illustrative. No school replay is connected. |
 
-Unzip the [demo](https://github.com/yuwenhan07/buaa-lecture/releases/download/v2026.12.27/lecture-demo.zip) and open `demo.html` in a browser or `demo.xmind` in Xmind. Expand a topic, hide a result and work through the exercise. The example uses invented timestamps. Replay links return to the top of the page. No login or Codex installation is needed.
-
-To generate the same example from the source, run this command in the repository root with a fresh output path.
-
-```sh
-python3 -B examples/demo.py --output demo-output/demo.html
-```
+The first two examples use original scripts and AI-generated English narration. Use the arrow keys to read in source order and Escape to return to the map. The cross-lesson index links to 16 nodes. The Xmind collection has an overview and three individual maps.
 
 ## Use your own material
 
-1. Clone or [download the repository](https://github.com/yuwenhan07/buaa-lecture/archive/refs/heads/main.zip). Open the folder containing `.agents` in Codex and start a new conversation. To use just one skill, copy its entire directory into your project's `.agents/skills/` folder.
-2. For a recording, invoke `$lecture-study-pack` with a local file, any slides and a review question. Ask for the sources of each step, a short self-test and links back to the recording. See [local dependencies](.agents/skills/lecture-study-pack/references/production.md) for optional transcription and image tools.
-3. For a replay, invoke `$buaa-lecture` and follow the local submission page. Sign in directly on the university site. Submit a replay you have permission to view. Manual mode requires an active Codex session. The optional macOS event listener is separate and requires explicit setup.
-4. Open the generated HTML or Xmind file. Online replay requires account access. Local replay requires the recording to stay available. Verify important steps against the video, especially formulas or timestamps derived from speech recognition.
+Clone or [download this repository](https://github.com/yuwenhan07/buaa-lecture/archive/refs/heads/main.zip). Open the folder containing `.agents` in Codex and start a new conversation. To use one skill, copy its entire directory into your project's `.agents/skills/` folder. Both require Python 3.9 or later. Codex interprets the source and writes the explanations. The scripts prepare media, validate evidence and build the files.
+
+| Source | Skill | Requirements |
+| --- | --- | --- |
+| Local video or audio, with optional transcript or slides | [lecture-study-pack](.agents/skills/lecture-study-pack/SKILL.md) | FFmpeg and a browser. No university account required. |
+| Beihang classroom replay | [buaa-lecture](.agents/skills/buaa-lecture/SKILL.md) | A supported browser and your own authorized access to the class |
+
+> $lecture-study-pack Turn episode.mp3 into a Chinese mind map. Give me a one-sentence answer, then the reasoning, examples and limitations in each node. Include clip playback and an editable Xmind file. Skip quizzes.
+
+For local media, open the generated `index.html` or `lesson.xmind`. Preserve the relative path to the original recording for playback. See [local dependencies](.agents/skills/lecture-study-pack/references/production.md) for optional transcription and image tools.
+
+For a replay, invoke `$buaa-lecture` and follow the local submission page. Sign in on the university site. Submit a replay you have permission to view. Manual mode requires an active Codex session. The optional macOS event listener requires explicit setup. This is an independent project.
 
 ## Privacy and verification
 
-Keep recordings, login details, transcripts and generated notes out of Git. Review your model provider's data settings before using course material. Share only authorized, de-identified excerpts with external services. Real notes may contain local file references, classroom links or slide images. This repository includes only a fictional demonstration.
+Keep personal recordings, login details, transcripts and generated notes out of Git. Share only authorized, de-identified excerpts with external services. Real notes may include local media references, classroom links or slide images. Verify consequential claims and uncertain transcript details against the source. A valid timestamp alone cannot establish what the speaker meant.
 
-See [test commands](docs/testing.md), [map export](.agents/skills/buaa-lecture/references/mindmaps.md) and the bundled [KaTeX license](.agents/skills/buaa-lecture/assets/katex/LICENSE).
+See [test and rebuild commands](docs/testing.md), [map export](.agents/skills/buaa-lecture/references/mindmaps.md) and the bundled [KaTeX license](.agents/skills/buaa-lecture/assets/katex/LICENSE).

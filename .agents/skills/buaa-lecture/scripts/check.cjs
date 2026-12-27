@@ -127,4 +127,30 @@ async function checkMap(page, ids) {
   if(await page.evaluate(()=>location.hash)!==target)throw Error("map link failed");
   await page.locator(target+" .mm-back").click();
   if(await page.evaluate(()=>location.hash)!=="#mindmap")throw Error("return to map failed");
+  await checkReader(page,ids);
+}
+
+// Search must include the card, and reading order follows the original recording.
+async function checkReader(page, ids) {
+  const field=page.locator(".mm-search");
+  if(!await field.count())return; // A previously built map may have no single-node reader.
+  await field.fill("__no_such_topic_47f3__");
+  if(await page.locator(".mm-leaf:visible").count())throw Error("unmatched leaves were not hidden");
+  await field.fill(await page.locator('.mm-leaf[data-n="1"] strong').textContent());
+  await field.press("Enter");
+  const active=async id=>{
+    await page.waitForFunction(id=>document.querySelector("article.mm-active")?.id===id,id);
+    if(await page.locator("article:visible").count()!==1)throw Error("expected a single reading target");
+    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("reader overflow");
+  };
+  await active(ids[0]);
+  if(ids.length>1){
+    await page.locator(".mm-next").click();await active(ids[1]);
+    await page.keyboard.press("ArrowLeft");await active(ids[0]);
+  }
+  await page.keyboard.press("Escape");
+  await field.waitFor({state:"visible"});
+  await field.fill("");
+  if(await page.locator('.mm-leaf[aria-current="location"]:visible').getAttribute("href")!=="#"+ids[0])
+    throw Error("failed to restore original node");
 }

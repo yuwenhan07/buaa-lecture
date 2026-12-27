@@ -44,3 +44,13 @@ pack.js
 *.webp
 *.sqlite*
 *.cookies
+
+# Only these fictional, self-produced examples belong in the repository.
+!examples/media/routes.mp4
+!examples/media/rooms.mp3
+!examples/lecture-demos.zip
+*.ogg
+*.opus
+*.aiff
+*.aif
+*.dat

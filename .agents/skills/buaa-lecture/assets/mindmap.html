@@ -94,6 +94,84 @@ article:target{outline:2px solid var(--accent,#116652);outline-offset:4px;border
  .mm-bar :is(button,a),.mm-hint,.mm-back{display:none}#mindmap{print-color-adjust:exact}
  .mm-branch,article{break-inside:avoid}
 }
+/* A map is a synopsis. The same articles also work as a continuous document. */
+.mm-bar{border:0;padding:14px 0;gap:8px}
+.mm-bar b{display:flex;align-items:baseline;gap:12px}
+.mm-bar b small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--mm-dim)}
+.mm-bar .mm-search{color:inherit;background:var(--mm-paper);border:1px solid var(--mm-edge);border-radius:9px;padding:7px 12px;line-height:1.5;font:inherit;font-size:13px;width:186px;min-width:0}
+.mm-search:focus-visible{outline:2px solid var(--mm-ink);outline-offset:1px}
+.mm-found{font-size:14px;color:var(--mm-dim);padding:0 0 10px}
+.mm-answer{font-size:clamp(15px,1.35vw,18px);line-height:1.7;margin:0;padding:11px 17px;border-radius:0 10px 10px 0;text-wrap:pretty}
+.mm-tree{padding:25px 4px;gap:0 36px}
+.mm-root{border-radius:17px;background:linear-gradient(125deg,#154d4f,#125e55);padding:23px 15px}
+.mm-branch>button{border-radius:10px;padding-block:15px}
+.mm-branch>button:after{font-weight:bold;right:9px}
+.mm-side{gap:22px}
+.mm-leaves{gap:9px}
+.mm-leaf{border-radius:11px;padding:11px 13px;row-gap:4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mm-hue) 24%,var(--mm-paper)),0 2px 4px #16364006}
+.mm-leaf:hover{background:color-mix(in srgb,var(--mm-hue) 4%,var(--mm-paper))}
+.mm-num{font-size:12px;font-weight:650}
+.mm-leaf time{font-size:12px}
+.mm-leaf strong{font-size:16px}
+.mm-hint{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;border-top:1px solid var(--mm-edge);padding-top:14px;font-size:13px}
+.mm-hint span{margin-right:auto}
+.mm-hint a{color:var(--mm-ink);font-weight:550;text-decoration:none}
+.mm-hint a:hover{text-decoration:underline;text-underline-offset:3px}
+.mm-hint .mm-start{border-radius:8px;background:var(--mm-ink);color:var(--mm-paper);padding:8px 16px}
+@container (max-width:780px){
+ .mm-bar{gap:6px;padding:10px 0}
+ .mm-bar .mm-search{width:100%;order:1;padding:6px 10px;font-size:16px}
+ .mm-bar b small{display:none}
+ .mm-tree{padding:14px 2px;gap:0 23px}
+ .mm-root{padding:13px 10px}
+ .mm-side{gap:10px}
+ .mm-branch>button{padding-block:10px}
+ .mm-leaf{padding:9px 11px}
+ .mm-leaf time{font-size:11px}
+ .mm-hint{gap:7px 14px}
+ .mm-hint span{width:100%;font-size:12px}
+}
+@container (max-width:450px){
+ .mm-bar :is(button,a){font-size:12px;padding:6px}
+ .mm-bar b{font-size:15px}
+ .mm-answer{padding:9px 12px}
+}
+.mm-reader{display:none}
+.mm-forward{display:none}
+@media screen{
+ body.mm-reading :is(#mindmap,#lesson-head header,#top>header,#top>.bar,#s-cards>h2,#toc,footer),
+ body.mm-reading #main>section:not(#s-cards),body.mm-reading #s-cards>article:not(.mm-active),
+ body.mm-reading #topics>article:not(.mm-active){display:none}
+ .mm-reading .mm-reader{display:grid;gap:16px;padding:10px 0 16px;border-bottom:1px solid var(--line,#dde6e3);color:var(--ink,#122f32)}
+ .mm-reader div{display:flex;align-items:center;gap:9px 14px;flex-wrap:wrap;font-size:14px}
+ .mm-reader a{color:var(--accent,#12695d);text-decoration:none;font-weight:600}
+ .mm-reader a:hover{text-decoration:underline;text-underline-offset:4px}
+ .mm-reader .mm-where{margin-right:auto;font-size:13px;color:var(--muted,#556565)}
+ .mm-reader .mm-count{font:600 14px ui-monospace,monospace;white-space:nowrap}
+ .mm-reader b{color:var(--mm-hue);font-weight:650}
+ .mm-reader .mm-thesis{font-size:clamp(18px,1.7vw,24px);line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+ .mm-reader .mm-meter{height:3px;background:var(--line);border-radius:4px;overflow:hidden}
+ .mm-meter i{height:100%;display:block;background:var(--mm-hue)}
+ .mm-reading article.mm-active{outline:0}
+ .mm-reading #s-cards,.mm-reading #s-cards>article{margin-top:0}
+ .mm-reading #top>.layout{margin-top:26px}
+ .mm-reading #top .mm-reader{padding-top:26px}
+ .mm-reading .mm-back{margin-top:18px}
+ .mm-reading .mm-forward{display:inline-block;margin-top:14px;color:var(--accent,#12695d);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+ .mm-reading .mm-reader a[aria-disabled=true]{opacity:.45;pointer-events:none}
+ .mm-reading #s-cards .card{padding:clamp(16px,2vw,28px);font-size:16px;line-height:1.86}
+ .mm-reading #s-cards .card h3{font-size:20px;line-height:1.55;margin:0 0 16px}
+ .mm-reading #s-cards .row{margin:12px 0}
+ @media(max-width:700px){
+  .mm-reader .mm-where{order:1;width:100%}
+  .mm-reader div{gap:9px 12px}
+  .mm-reader .mm-home{margin-right:auto}
+  .mm-reading .mm-reader{gap:9px;padding:13px 0}
+ }
+}
+@media print{
+ .mm-reader,.mm-bar input,.mm-found{display:none}
+}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
@@ -106,7 +184,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  // Browser word segmentation keeps short Chinese terms together. Math stays with KaTeX.
  if(typeof Intl.Segmenter==="function"){
    const words=new Intl.Segmenter("zh",{granularity:"word"});
-   for(const el of tree.querySelectorAll(".mm-root,.mm-branch>button>span:first-child,.mm-point,.mm-leaf strong")){
+   for(const el of document.querySelectorAll(".map-heading h1,.mm-root,.mm-branch>button>span,.mm-point,.mm-leaf strong")){
      if(el.childElementCount||!/\p{Script=Han}/u.test(el.textContent))continue;
      const pieces=document.createDocumentFragment();
      const clauses=el.textContent.match(/[^，。；！？]*[，。；！？]|[^，。；！？]+$/gu)||[];
@@ -137,49 +215,140 @@ document.addEventListener("DOMContentLoaded",()=>{
      paths.push(path);
    };
    for(const b of branches){
+     if(b.parentElement.hidden)continue;
      const box=b.getBoundingClientRect(),color=getComputedStyle(b).getPropertyValue("--mm-hue").trim();
      line(r,box,color,2.5);
-     if(open(b))for(const link of b.nextElementSibling.children)line(box,link.getBoundingClientRect(),color,1.6);
+     if(open(b))for(const link of b.nextElementSibling.children)if(!link.hidden)line(box,link.getBoundingClientRect(),color,1.6);
    }
    svg.replaceChildren(...paths);
  }
  function expand(buttons,yes){
    for(const b of buttons){b.nextElementSibling.hidden=!yes;b.setAttribute("aria-expanded",String(yes))}
-   all.textContent=branches.some(open)?"只看主干":"全部展开";
+   all.textContent=branches.some(b=>!b.parentElement.hidden&&open(b))?"只看主干":"全部展开";
    draw();
  }
- if(map.clientWidth<=680 && leaves.length>5 && branches.length>1 && branches.every(b=>b.querySelector(".mm-sum"))){
+ if((leaves.length>10 || (map.clientWidth<=680 && leaves.length>5)) && branches.length>1 && branches.every(b=>b.querySelector(".mm-sum"))){
    expand(branches,false);
  }
- all.onclick=()=>expand(branches,!branches.some(open));
+ all.onclick=()=>expand(branches,!branches.some(b=>!b.parentElement.hidden&&open(b)));
  for(const b of branches)b.onclick=()=>expand([b],!open(b));
  recall.onclick=()=>{
    const hide=map.classList.toggle("mm-testing");
    recall.textContent=hide?"显示结论":"遮住结论";recall.setAttribute("aria-pressed",String(hide));draw()
  };
- function locate(hash){
-   const current=leaves.find(a=>a.hash===hash);
-   if(!current)return;
-   for(const a of leaves)a.removeAttribute("aria-current");
-   current.setAttribute("aria-current","location");
+ const ordered=leaves.slice().sort((a,b)=>Number(a.dataset.n)-Number(b.dataset.n));
+ const sides=[...tree.querySelectorAll(".mm-side")];
+ const article=a=>document.getElementById(a.hash.slice(1));
+ const branch=a=>a.closest(".mm-branch").querySelector("button");
+ const term=a=>a.querySelector("strong").textContent;
+ const question=a=>branch(a).firstElementChild.textContent;
+ const input=map.querySelector(".mm-search"),status=map.querySelector(".mm-found");
+ // Only index visible deliverables, never private transcripts or evidence records.
+ const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/\s+/gu,"");
+ const index=ordered.map(a=>{
+   const copy=article(a).cloneNode(true);
+   copy.querySelectorAll(".mm-back,.mm-quiz,.katex-mathml,button.t").forEach(x=>x.remove());
+   return normalize([question(a),a.textContent,copy.textContent].join(" "));
+ });
+ let snapshot=null;
+ function search(){
+   const q=normalize(input.value);
+   if(q && !snapshot)snapshot=branches.filter(b=>!open(b));
+   ordered.forEach((a,i)=>a.hidden=!!q&&!index[i].includes(q));
+   const matches=ordered.filter(a=>!a.hidden);
+   for(const b of branches)b.parentElement.hidden=!b.nextElementSibling.querySelector(".mm-leaf:not([hidden])");
+   for(const side of sides)side.hidden=!side.querySelector(".mm-branch:not([hidden])");
+   tree.classList.toggle("mm-both",sides.every(side=>!side.hidden));
+   tree.hidden=!matches.length;
+   status.hidden=!q;
+   status.textContent=matches.length?"找到 "+matches.length+" 个节点，按回车打开第一条。":"没有找到，试试更短的关键词。";
+   if(q)expand(branches,true);
+   else if(snapshot){expand(branches,true);expand(snapshot,false);snapshot=null}
+   draw();
  }
- window.addEventListener("hashchange",()=>locate(location.hash));locate(location.hash);
+ input.oninput=search;
+ input.onkeydown=e=>{
+   if(e.isComposing)return;
+   if(e.key==="Enter"){e.preventDefault();ordered.find(a=>!a.hidden)?.click()}
+   if(e.key==="Escape"){e.preventDefault();input.value="";search()}
+ };
+ const reader=document.createElement("div");
+ reader.className="mm-reader";
+ reader.innerHTML='<div><a class="mm-home" href="#mindmap">← 导图</a><span class="mm-where"></span><a class="mm-prev">上一点</a><span class="mm-count"></span><a class="mm-next">下一点</a></div><div class="mm-meter"><i></i></div><div class="mm-thesis"><b></b><span></span></div>';
+ map.before(reader);
+ const get=s=>reader.querySelector(s);
+ const forward=document.createElement("a");
+ forward.className="mm-forward";
+ function destination(selector,a){
+   const link=get(selector);
+   if(a){link.href=a.hash;link.title=term(a)}
+   else{link.removeAttribute("href");link.removeAttribute("title")}
+   link.setAttribute("aria-disabled",String(!a));
+ }
+ function locate(){
+   const current=ordered.find(a=>a.hash===location.hash);
+   const previous=tree.querySelector(".mm-leaf[aria-current]");
+   forward.remove();
+   const focused=!!current && !document.body.dataset.focus;
+   document.body.classList.toggle("mm-reading",focused);
+   document.dispatchEvent(new CustomEvent("mindmap:read",{detail:focused?current.hash.slice(1):null}));
+   if(previous)article(previous).classList.remove("mm-active");
+   if(current){
+     previous?.removeAttribute("aria-current");
+     current.setAttribute("aria-current","location");
+   }
+   if(focused){
+     const card=article(current),pos=ordered.indexOf(current);
+     card.classList.add("mm-active");
+     const detail=card.querySelector(".derivation");
+     if(detail)detail.open=true;
+     const style=getComputedStyle(current);
+     reader.style.setProperty("--mm-hue",style.getPropertyValue("--mm-hue"));
+     get(".mm-where").textContent=question(current);
+     get(".mm-count").textContent=(pos+1)+" / "+ordered.length;
+     get(".mm-meter i").style.width=100*(pos+1)/ordered.length+"%";
+     get("b").textContent=term(current);
+     get(".mm-thesis span").textContent=current.querySelector(".mm-point").textContent;
+     destination(".mm-prev",ordered[pos-1]);destination(".mm-next",ordered[pos+1]);
+     if(ordered[pos+1]){
+       forward.href=ordered[pos+1].hash;
+       forward.textContent="下一点 · "+term(ordered[pos+1])+" →";
+       card.append(forward);
+     }
+     card.tabIndex=-1;
+     card.focus({preventScroll:true});
+     requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"instant"}));
+   }else{
+     if(previous && location.hash==="#mindmap"){
+       if(previous.hidden){input.value="";search()}
+       expand([branch(previous)],true);
+       previous.focus({preventScroll:true});
+       requestAnimationFrame(()=>previous.scrollIntoView({block:"center",behavior:"instant"}));
+     }else if(location.hash){
+       // A fragment target may have been hidden until this hashchange.
+       const target=document.getElementById(location.hash.slice(1));
+       if(target)requestAnimationFrame(()=>target.scrollIntoView({block:"start",behavior:"instant"}));
+     }
+     draw();
+   }
+ }
+ window.addEventListener("hashchange",locate);
+ document.addEventListener("keydown",e=>{
+   if(!document.body.classList.contains("mm-reading")||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
+      e.target.closest("input,select,textarea,audio,video,dialog,[contenteditable]")||document.querySelector("dialog[open]"))return;
+   const selector={ArrowRight:".mm-next",ArrowLeft:".mm-prev",Escape:".mm-home"}[e.key];
+   if(selector && get(selector).hasAttribute("href")){e.preventDefault();get(selector).click()}
+ });
+ locate();
  let prior;
  window.addEventListener("beforeprint",()=>{
-   prior=[branches.filter(b=>!open(b)),map.classList.contains("mm-testing")];
+   prior=[branches.filter(b=>!open(b)),map.classList.contains("mm-testing"),input.value];
+   input.value="";search();
    map.classList.remove("mm-testing");expand(branches,true);
  });
  window.addEventListener("afterprint",()=>{
    if(!prior)return;
-   map.classList.toggle("mm-testing",prior[1]);expand(prior[0],false);prior=null;
- });
- document.addEventListener("click",event=>{
-   const back=event.target.closest(".mm-back");
-   if(!back)return;
-   const card=back.closest("article");if(!card)return;
-   const link=leaves.find(a=>a.hash==="#"+card.id);if(!link)return;
-   locate(link.hash);expand([link.closest(".mm-branch").querySelector("button")],true);
-   requestAnimationFrame(()=>{link.focus({preventScroll:true});link.scrollIntoView({block:"center"})});
+   map.classList.toggle("mm-testing",prior[1]);expand(prior[0],false);input.value=prior[2];search();prior=null;
  });
  if("ResizeObserver" in window){
    const ro=new ResizeObserver(draw);ro.observe(tree);

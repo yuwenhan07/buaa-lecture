@@ -7,6 +7,7 @@ funasr + torch + modelscope only for `asr`; Chrome/Chromium, Node and Playwright
 import argparse
 import glob
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -43,14 +44,19 @@ def parse_crop(s):
 def probe(video):
     need("ffprobe")
     info = json.loads(run(["ffprobe", "-v", "error", "-show_entries",
-                           "format=duration:stream=codec_type,width,height,codec_name",
-                           "-of", "json", video]))
-    v = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
-    if not v:
-        sys.exit("No video stream found")
-    dur = float(info["format"]["duration"])
-    return {"duration": round(dur, 3), "hms": hms(dur), "width": v["width"],
-                      "height": v["height"], "codec": v["codec_name"], "audio": any(s["codec_type"] == "audio" for s in info["streams"])}
+                           "format=duration:stream=codec_type,width,height,codec_name:stream_disposition=attached_pic",
+                           "-of", "json", str(Path(video).resolve(strict=True))]))
+    # A podcast with cover art often has a one-frame MJPEG stream.
+    streams = info.get("streams", [])
+    v = next((s for s in streams if s["codec_type"] == "video"
+              and not s.get("disposition", {}).get("attached_pic")), None)
+    a = next((s for s in streams if s["codec_type"] == "audio"), None)
+    dur = float(info.get("format", {}).get("duration", 0))
+    if not (a or v) or not math.isfinite(dur) or round(dur, 3) <= 0:
+        raise ValueError("需要有确定时长的音频或视频文件")
+    return {"duration": round(dur, 3), "hms": hms(dur), "mediaKind": "video" if v else "audio",
+            "width": v["width"] if v else None, "height": v["height"] if v else None,
+            "codec": (v or a)["codec_name"], "audio": bool(a)}
 
 
 def cmd_probe(a):
@@ -58,11 +64,14 @@ def cmd_probe(a):
 
 
 def cmd_start(a):
-    study.start(a.work, a.video, probe(a.video)["duration"], a.title, a.span)
+    media = probe(a.video)
+    print(study.start(a.work, a.video, media["duration"], a.title, a.span, media["mediaKind"]))
 
 
 def cmd_snapshots(a):
     """Full frames at given times, for choosing projector/board crop boxes and reviewing scenes."""
+    if probe(a.video)["mediaKind"] != "video":
+        raise ValueError("纯音频无需抽帧，请按发言时间定位")
     need("ffmpeg")
     os.makedirs(a.out, exist_ok=True)
     for t in (float(x) for x in a.times.split(",")):
@@ -77,6 +86,8 @@ def cmd_snapshots(a):
 
 def cmd_frames(a):
     """Every-N-seconds crops of one screen region. Frame i (1-based) is at t=(i-1)*every."""
+    if probe(a.video)["mediaKind"] != "video":
+        raise ValueError("纯音频无需抽帧，请按发言时间定位")
     need("ffmpeg")
     os.makedirs(a.out, exist_ok=True)
     run(["ffmpeg", "-loglevel", "error", "-i", a.video, "-vf",
@@ -218,7 +229,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("probe", help="duration and resolution of the video")
+    s = sub.add_parser("probe", help="detect local video or audio, duration, codec and optional resolution")
     s.add_argument("video"); s.set_defaults(fn=cmd_probe)
 
     s = sub.add_parser("snapshots", help="single frames at given seconds (optionally cropped)")
@@ -266,8 +277,8 @@ def main():
     s.add_argument("--split", type=float, default=0.5, help="fraction of width taken from A")
     s.add_argument("--scale", type=float, default=1); s.set_defaults(fn=cmd_composite)
 
-    s = sub.add_parser("start", help="start a v2 working directory without touching existing notes")
-    s.add_argument("video"); s.add_argument("work"); s.add_argument("--title")
+    s = sub.add_parser("start", help="start a video or audio working directory without touching existing notes")
+    s.add_argument("video", metavar="MEDIA"); s.add_argument("work"); s.add_argument("--title")
     s.add_argument("--span", type=float, nargs=2, metavar=("START", "END"))
     s.set_defaults(fn=cmd_start)
 

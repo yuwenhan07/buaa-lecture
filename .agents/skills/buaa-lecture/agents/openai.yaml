@@ -1,4 +1,4 @@
 interface:
-  display_name: "智学北航 · 课堂精华"
-  short_description: "将智学北航回放按片段整理成互动导图、逐步详解和可编辑的 Xmind"
-  default_prompt: "用 $buaa-lecture 处理已提交的课堂，逐段交付导图、详解和 Xmind。若暂无任务，返回本机提交页，已开启事件接单时无需等待。"
+  display_name: "智学北航 · 课堂导图"
+  short_description: "从智学北航回放生成中文思维导图，逐点阅读、查找、回看原课并导出 Xmind"
+  default_prompt: "用 $buaa-lecture 处理已提交的课堂，做成可逐点细读和回看的导图与 Xmind。没有任务时返回本机提交页。"

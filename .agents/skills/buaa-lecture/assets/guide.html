@@ -75,6 +75,11 @@ jump.onsubmit=event=>{
 }
 renderMathInElement(document.querySelector('main'),{trust:false,strict:"error",throwOnError:true,delimiters:[{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}],errorCallback:()=>document.body.dataset.mathError="1"});
 const toc=[...document.querySelectorAll("nav a")], blocks=[...document.querySelectorAll("article")];
-function highlight(){let i=0;blocks.forEach((block,j)=>{if(block.getBoundingClientRect().top<=100)i=j});toc.forEach((a,j)=>{if(i===j)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")})}
+function highlight(){
+ let i=blocks.findIndex(block=>block.classList.contains("mm-active"));
+ if(i<0){i=0;blocks.forEach((block,j)=>{if(block.getBoundingClientRect().top<=100)i=j})}
+ toc.forEach((a,j)=>{if(i===j)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")});
+}
+document.addEventListener("mindmap:read",()=>requestAnimationFrame(highlight));
 addEventListener("scroll",highlight,{passive:true});highlight();
 </script></body></html>

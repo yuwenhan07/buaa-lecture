@@ -1,4 +1,4 @@
 interface:
-  display_name: "听课助手 · 本地录像"
-  short_description: "每段录像生成互动导图、原片回放、详解自测和可汇总的 Xmind"
-  default_prompt: "用 $lecture-study-pack 逐段整理这些录像，生成带回放和自测的详解、可编辑的 Xmind 及课程总图。"
+  display_name: "听课助手 · 音视频导图"
+  short_description: "把本地视频或播客变成可逐点细读、查找和回放的思维导图，附可编辑 Xmind"
+  default_prompt: "用 $lecture-study-pack 把这段音视频整理成中文思维导图，点开能读懂每段的解释与例子，并能回放对应片段。"

@@ -11,12 +11,13 @@ async function check(browser,width) {
   await page.route(/^https?:/i,r=>r.abort());
   try {
     await page.goto(pathToFileURL(file).href+"?check=1");
-    await page.waitForFunction(()=>document.body.dataset.check && (document.querySelector("video")?.readyState || document.querySelector("video")?.error));
+    await page.waitForFunction(()=>document.body.dataset.check && (document.getElementById("v")?.readyState || document.getElementById("v")?.error));
     const rep = await page.evaluate(()=>{
-      const v=document.querySelector("video"), p=window.PACK;
+      const v=document.getElementById("v"), p=window.PACK;
       const r=JSON.parse(document.body.dataset.check);
-      r.media = v.error ? "video failed: "+v.error.code : v.duration;
-      if (!Number.isFinite(v.duration) || Math.abs(v.duration-p.meta.duration)>1) r.errors.push("video unavailable or duration mismatch");
+      if (v.localName!==(p.meta.mediaKind||"video")) r.errors.push("incorrect player for media type");
+      r.media = v.error ? "media failed: "+v.error.code : v.duration;
+      if (!Number.isFinite(v.duration) || Math.abs(v.duration-p.meta.duration)>1) r.errors.push("media unavailable or duration mismatch");
       const raw=document.querySelector("main").cloneNode(true);
       raw.querySelectorAll(".katex").forEach(k=>k.remove());
       if(raw.textContent.includes("\\(") || raw.textContent.includes("\\[")) r.errors.push("unrendered math delimiter");
@@ -50,20 +51,36 @@ async function check(browser,width) {
     if(!rep.samples.length) warnings.push("no playable content anchors sampled");
     if(!errors.length) for(const index of rep.samples){
       const [time,target]=await page.evaluate(i=>{
-        const b=document.querySelectorAll("[data-t]")[i], v=document.querySelector("video");
+        const b=document.querySelectorAll("[data-t]")[i], v=document.getElementById("v");
         v.muted=true;
 
         return [Number(b.dataset.t), Number(b.dataset.seek ?? Math.max(0, Number(b.dataset.t)-2))];
       },index);
       await page.locator("[data-t]").nth(index).click();
       await page.waitForFunction(t=>{
-        const v=document.querySelector("video");
+        const v=document.getElementById("v");
         return !v.seeking && !v.paused && v.readyState>=2 && Math.abs(v.currentTime-t)<1.25;
       },target);
-      await page.evaluate(()=>document.querySelector("video").pause());
+      await page.evaluate(()=>document.getElementById("v").pause());
       tested.push(time);
     }
-    console.log(JSON.stringify({width,media:rep.media,counts:rep.counts,seek:tested,warnings,errors,broken:rep.brokenImages,katexErrors:rep.katexErrors,overflow:rep.overflow}));
+    // Seek near the end of one real speech interval so a long clip doesn't slow every check.
+    const interval=page.locator("button[data-end]:visible").first();
+    let autoPause=null;
+    if(!errors.length && await interval.count()){
+      autoPause=await interval.evaluate(button=>{
+        const v=document.getElementById("v");
+        const end=Number(button.dataset.end);
+        v.muted=true;button.click();
+        v.currentTime=Math.max(Number(button.dataset.t),end-0.7);
+        return end;
+      });
+      await page.waitForFunction(end=>{
+        const v=document.getElementById("v");
+        return !v.seeking && v.paused && Math.abs(v.currentTime-end)<0.4;
+      },autoPause);
+    }
+    console.log(JSON.stringify({width,media:rep.media,counts:rep.counts,seek:tested,autoPause,warnings,errors,broken:rep.brokenImages,katexErrors:rep.katexErrors,overflow:rep.overflow}));
     if(errors.length)process.exitCode=1;
   } finally {await page.close()}
 }
@@ -123,4 +140,30 @@ async function checkMap(page, ids) {
   if(await page.evaluate(()=>location.hash)!==target)throw Error("map link failed");
   await page.locator(target+" .mm-back").click();
   if(await page.evaluate(()=>location.hash)!=="#mindmap")throw Error("return to map failed");
+  await checkReader(page,ids);
+}
+
+// Search must include the card, and reading order follows the original recording.
+async function checkReader(page, ids) {
+  const field=page.locator(".mm-search");
+  if(!await field.count())return; // A previously built map may have no single-node reader.
+  await field.fill("__no_such_topic_47f3__");
+  if(await page.locator(".mm-leaf:visible").count())throw Error("unmatched leaves were not hidden");
+  await field.fill(await page.locator('.mm-leaf[data-n="1"] strong').textContent());
+  await field.press("Enter");
+  const active=async id=>{
+    await page.waitForFunction(id=>document.querySelector("article.mm-active")?.id===id,id);
+    if(await page.locator("article:visible").count()!==1)throw Error("expected a single reading target");
+    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("reader overflow");
+  };
+  await active(ids[0]);
+  if(ids.length>1){
+    await page.locator(".mm-next").click();await active(ids[1]);
+    await page.keyboard.press("ArrowLeft");await active(ids[0]);
+  }
+  await page.keyboard.press("Escape");
+  await field.waitFor({state:"visible"});
+  await field.fill("");
+  if(await page.locator('.mm-leaf[aria-current="location"]:visible').getAttribute("href")!=="#"+ids[0])
+    throw Error("failed to restore original node");
 }

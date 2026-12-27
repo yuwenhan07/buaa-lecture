@@ -6,6 +6,18 @@
 
 ## 环境与音频
 
+从技能目录执行。已有可用的带时间转写时，先核对其与原片零点、语速和结尾的对应关系。纯音频完成本节后直接整理[四份工作记录](study.md)，跳过视觉步骤。网页能否播放取决于浏览器编解码支持。若格式不兼容，保留原件，另存兼容副本，复核起止与时长后再使用。
+
+~~~sh
+python3 scripts/lp.py probe "$MEDIA"
+# 仅在需要自动转写时执行，选择尚未使用的输出文件
+python3 scripts/lp.py audio "$MEDIA" "$WORK/speech.wav"
+python3 scripts/lp.py asr "$WORK/speech.wav" "$WORK/sentences.json"
+python3 scripts/lp.py transcript "$WORK/sentences.json" --chunk 30 --out "$WORK/index.txt"
+~~~
+
+原始句子中的 start 与 end 用于回听。30 秒分块只用于浏览索引，不能直接当作证据起点。
+
 本地抽帧需要 ffmpeg，渲染检查需要 Chrome 或 Chromium。按所用子命令准备 Python 依赖。使用本地 FunASR 时可选 Python 3.12 环境与 funasr、torch、torchaudio、modelscope。Apple Silicon 使用 arm64，首次模型下载约 2 GB。PDF 和图像处理按需使用 pymupdf、pillow、numpy。
 
 需要转写时可用 `audio`、`asr`、`transcript --chunk 30`，术语可加入 `--hotwords`。长中文课堂本地转写优先使用 FunASR，避免未经核对就用 Whisper 替换。检查长音频重复、同音词、希腊字母及数字，对照原片核实。已有可靠时间轴可复用。任何方法都遵守入口的隐私边界。
