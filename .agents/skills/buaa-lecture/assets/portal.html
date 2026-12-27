@@ -4,34 +4,44 @@
 *{box-sizing:border-box}body{margin:0;background:#f8f8f3;color:#173834;font:16px/1.7 -apple-system,"PingFang SC",sans-serif}main{max-width:850px;padding:0 25px 50px;margin:auto}header,.row,.foot{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:22px 0;border-bottom:1px solid #cad6cf}a{color:#14624f;text-underline-offset:4px}header b{font-weight:620}header a{font-size:14px}h1{font:700 clamp(31px,5vw,44px)/1.4 "Songti SC",serif;margin:42px 0 8px}p{color:#526762;margin:0 0 25px}form,#status{background:white;padding:30px;border:1px solid #d5ded4;border-radius:14px;box-shadow:0 6px 22px #18352605}label{display:block;font-weight:600;margin-bottom:8px}small,.hint{font-size:14px;color:#566962;font-weight:400}input{width:100%;padding:14px;border-radius:7px;border:1px solid #bdccc3;background:#fff;font:inherit;font-size:15px;margin-bottom:22px}input[type=file]{background:#f8faf7;border-style:dashed;padding:19px 15px}input::file-selector-button{background:#e3eee7;padding:8px 13px;border:none;border-radius:6px;color:#135b48;margin-right:14px;cursor:pointer}button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:7px;background:#116652;color:white;padding:12px 22px;white-space:nowrap}button:hover{background:#084d3d}button:disabled{opacity:.55}.foot{margin-top:12px}.hint{margin:16px 0}h2{font-size:18px;margin:30px 0 12px}.row{border-top:1px solid #d5ded4;padding:15px 0;text-decoration:none}.row:hover{text-decoration:underline}.row small{white-space:nowrap}strong{color:#9a4d20}#status h2{margin:0 0 6px}#status p{margin:0 0 15px}code{background:#eaf1ec;padding:3px}#problem{color:#a44325}#problem:empty{display:none}#ready{font-size:14px}#ready.on{color:#116652}#ready.on:before{content:'●  '}@media(max-width:620px){main{padding:0 17px}form,#status{padding:19px}.foot{display:block}.foot button{margin-top:13px;width:100%}h1{margin-top:26px}.row{gap:8px;font-size:14px}header{font-size:14px}}
 </style>
 <main><header><b>课堂精华　/　智学北航</b><a href="https://classroom.msa.buaa.edu.cn/" target="_blank" rel="noreferrer">登录智学北航 ↗</a></header>
-<h1>把一堂课变成可回看的笔记</h1>
-<p>在同一个浏览器登录智学北航，复制回放链接。完成后，点知识点或推导步骤就能回到原课。</p>
+<h1>用思维导图读懂一堂课</h1>
+<p>在已登录智学北航的设备上提交回放链接。请保持电脑唤醒并保持智学北航登录。完成后，点知识点看推导、做自测，或下载 Xmind。多段回放会分别整理，并附一张总图。</p>
 <form id="submitter">
 <label for="link">录课网址</label><input required id="link" inputmode="url" autocomplete="off" maxlength="4096" placeholder="https://classroom.msa.buaa.edu.cn/livingroom?…">
 <label for="file">配套课件　<small>选填 · PPT / PPTX / PDF · 最大 64 MB</small></label>
 <input type="file" id="file" accept=".ppt,.pptx,.pdf">
 <div id="problem" role="alert"></div>
 <div class="foot"><span id="ready" aria-live="polite"></span><button>提交课堂 →</button></div></form>
-<section id="status" aria-live="polite" hidden><h2></h2><p></p><a href="/">返回提交页</a></section>
+<section id="status" aria-live="polite" hidden><h2></h2><p></p><button id="again" hidden>重新排队</button> <a href="/">返回提交页</a></section>
 <p class="hint">本机保存任务与课件。Agent 会读取课程转写与所选课件来生成笔记，内容按所用模型的设置处理。无需下载录像。仅提交你有权处理的材料。</p>
 <section id="history" hidden><h2>最近的课堂</h2><div></div></section></main>
 <script>
 const $=q=>document.querySelector(q),form=$('form'),id=location.pathname.split('/')[2];
-const labels={queued:'等待 Agent 接单',reading:'正在读取课堂',login:'需要登录智学北航',writing:'正在整理知识点',checking:'正在核对公式和时间',done:'查看精华',failed:'未完成'};
+const labels={queued:'排队中',reading:'正在读取课堂',login:'需要登录智学北航',writing:'正在整理知识点',checking:'正在核对公式和时间',done:'查看精华',failed:'未完成'};
 form.hidden=!!id;
 let stopped=false;
 function report(text){$('#problem').textContent=text}
 async function refresh(){
  try{
  const res=await fetch('/api/jobs');if(!res.ok)throw Error();
- const {jobs,waiting}=await res.json();
- $('#ready').className=waiting?'on':'';
- $('#ready').textContent=waiting?'Agent 正在等待提交':'可先提交，再在 Codex 中调用 $buaa-lecture 处理';
+ const {jobs,waiting,automatic}=await res.json();
+ const busy=jobs.some(j=>['reading','writing','checking'].includes(j.state));
+ const state=busy?'正在处理课堂':waiting?'正在等待提交':automatic?'自动接单 · 提交后通知 Codex':'手动模式 · 需在项目中调用 $buaa-lecture';
+ $('#ready').className=busy||waiting||automatic?'on':'';
+ $('#ready').textContent=state;
  if(id){
  const j=jobs.find(j=>j.id===id);$('#status').hidden=false;
  if(j?.state==='done'){stopped=true;location.replace('/r/'+id);return}
  $('#status h2').textContent=j?labels[j.state]:'找不到这个任务';
- $('#status p').textContent=!j?'请检查任务网址。':j.state==='queued'&&!waiting?'已保存在本机。请在本项目中发送「$buaa-lecture 处理已提交的课堂」，完成后本页会自动打开精华。':j.state==='failed'?'请在 Agent 对话中查看原因并恢复任务。':j.state==='login'?'请使用右上角的学校入口完成登录，再回到对话通知 Agent。':'本页会自动更新。可以稍后从最近的课堂返回。';
+ const ahead=j?jobs.filter(k=>k.state==='queued'&&k.created<j.created).length:0;
+ const age=Date.now()/1000-j?.updated;
+ const late=(j?.state==='queued'&&j.notified&&age>120)||(['reading','writing','checking'].includes(j?.state)&&age>7200);
+ $('#again').hidden=!late&&!['login','failed'].includes(j?.state);
+ $('#again').textContent=j?.state==='login'?'登录后继续':'重新排队';
+ $('#status p').textContent=!j?'请检查任务网址。':late?'暂未收到新进度，可继续等待或重新排队。':j.state==='queued'?
+ '已保存，前方还有 '+(ahead+Number(busy))+' 节课。'+(j.message||state)+' 完成后本页自动打开精华。':
+ j.state==='failed'?(j.message||'本次处理未完成。')+' 可在此重试。':
+ j.state==='login'?(j.message||'请在处理课堂的浏览器中完成智学北航登录。')+' 登录后点击下方按钮。':'本页会自动更新。可以稍后从最近的课堂返回。';
  }
  $('#history').hidden=!jobs.length;
  $('#history div').replaceChildren(...jobs.map(j=>{
@@ -43,6 +53,13 @@ async function refresh(){
  }catch{if(id){$('#status').hidden=false;$('#status h2').textContent='正在重新连接本机服务'}else $('#ready').textContent='本机服务未连接'}
  if(!stopped)setTimeout(refresh,id?2500:5000)
 }
+$('#again').onclick=async()=>{
+ $('#again').disabled=true;
+ try{
+ const r=await fetch('/api/retry/'+id,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:new Uint8Array()});
+ if(r.ok)location.reload();else $('#status p').textContent='任务状态已变化，请刷新页面。';
+ }catch{$('#status p').textContent='暂时无法连接本机服务。'}finally{$('#again').disabled=false}
+};
 form.onsubmit=async e=>{
  e.preventDefault();report('');const file=$('#file').files[0];
  if(file&&(!file.size||file.size>64*1024*1024))return report('请选择不超过 64 MB 的非空课件。');
@@ -51,7 +68,7 @@ form.onsubmit=async e=>{
  const res=await fetch('/api/jobs',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Lesson':encodeURIComponent($('#link').value.trim()),'X-Format':file?file.name.split('.').pop().toLowerCase():''},body:file||new Uint8Array()});
  const j=await res.json();if(!res.ok)return report(j.error||'请从本机页面重新提交。');
  location.assign('/task/'+j.id);
- }catch{report('未能连接本机服务，请重新调用 Skill 后再试。')}finally{$('button').disabled=false}
+ }catch{report('未能连接本机服务，请稍后重试。')}finally{$('button').disabled=false}
 };
 refresh()
 </script></html>

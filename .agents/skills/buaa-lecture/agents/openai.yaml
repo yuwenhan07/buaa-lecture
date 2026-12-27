@@ -1,4 +1,4 @@
 interface:
   display_name: "智学北航 · 课堂精华"
-  short_description: "粘贴录课网址，可选配套课件，生成逐步回看的课堂笔记"
-  default_prompt: "用 $buaa-lecture 处理已提交的课堂。若暂无任务，打开本机提交页并等待我提交。"
+  short_description: "将智学北航回放按片段整理成互动导图、逐步详解和可编辑的 Xmind"
+  default_prompt: "用 $buaa-lecture 处理已提交的课堂，逐段交付导图、详解和 Xmind。若暂无任务，返回本机提交页，已开启事件接单时无需等待。"

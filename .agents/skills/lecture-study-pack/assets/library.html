@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>$title</title>
+<style>
+:root{--base:#f5f7f4;--paper:white;--ink:#18342f;--muted:#576b69;--line:#dbe4e0;--green:#106656;--focus:#d06e22}
+*{box-sizing:border-box}html{scroll-padding-top:14px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);background:var(--base);overflow-wrap:anywhere}
+[hidden]{display:none!important}a{color:inherit;text-decoration:none}button,input{color:inherit;background:none;border:0;font:inherit}
+button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main{width:min(1100px,92%);margin:0 auto;padding:45px 0 26px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,43px);letter-spacing:.025em;line-height:1.22;font-weight:720}
+.headline,.course-head,.tools,.course-head>div,footer,.lesson{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.headline,.course-head,.tools,footer{justify-content:space-between}
+.headline p{font-size:15px;color:var(--muted);margin:10px 0 0}
+.focus-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin:14px 0 0}
+.focus-links b{color:var(--muted);font-size:13px;font-weight:550}
+.focus-links a{color:var(--green);font-weight:580;text-decoration:underline;text-underline-offset:4px}
+.search{display:flex;align-items:center;gap:10px;padding:0 13px;width:min(410px,100%);border:1px solid #b6c9c3;border-radius:10px;background:var(--paper)}
+.search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #12796920}.search svg{color:var(--green);flex:none}
+input{width:100%;min-width:0;line-height:1.4;padding:12px 0}input:focus-visible{outline:none}input::placeholder{color:var(--muted);opacity:.9}
+.tools{margin:26px 0 4px;min-height:32px;border-bottom:1px solid var(--line);padding-bottom:11px}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav button{font-weight:550;border-radius:6px;padding:5px 13px;font-size:15px}
+nav button:hover{color:var(--green)}nav button[aria-pressed=true]{color:white;background:var(--green)}
+nav:not(:has(button+button)){display:none}output,small,.course-head span,footer,.note{color:var(--muted);font-size:14px}
+.course{--accent:var(--green);margin:26px 0 43px}.course:nth-child(even){--accent:#3d5c96}
+h2{color:var(--accent);font-size:25px}h3{font-size:17px;line-height:1.45}
+.book{background:var(--accent);color:white;padding:9px 16px;border-radius:9px;font-size:15px;font-weight:550}
+.book:hover{box-shadow:0 3px 13px #143d3d33;filter:brightness(1.07)}
+.note{margin-top:5px}
+section{display:grid;grid-template-columns:225px minmax(0,1fr);gap:34px;padding:22px 0 0;align-items:start}
+section:has(.section:empty){grid-template-columns:minmax(0,1fr)}.section:empty{display:none}
+.section{padding:10px 0 0 16px;position:relative}
+.section::before{content:"";width:4px;position:absolute;left:0;height:20px;background:var(--accent);top:13px;border-radius:3px}
+.section p{font-size:14px;color:var(--muted);margin-top:7px}
+.cards{border-radius:13px;border:1px solid var(--line);background:var(--paper);overflow:hidden}
+article+article{border-top:1px solid var(--line)}
+article:hover{background:color-mix(in srgb,var(--accent) 3%,var(--paper))}
+.lesson{padding:0 18px;flex-wrap:nowrap;gap:25px}
+.open{flex:1;min-width:0;display:grid;gap:2px;padding:16px 0}
+.open b{font-size:17px;font-weight:620;line-height:1.45}
+.open span{font-size:15px;color:var(--muted)}
+.lesson small,.native{white-space:nowrap}.native{font-size:14px;color:var(--accent);padding:9px 0}
+.open:hover b,.hit:hover strong,.native:hover,footer a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.hits{margin:0 18px 12px;border-left:2px solid var(--line)}
+.hit{padding:6px 13px;display:grid;align-items:baseline;grid-template-columns:22px minmax(120px,23%) minmax(0,1fr);gap:10px;font-size:15px}
+.hit:hover{background:var(--base)}.hit small{font:12px ui-monospace,monospace;color:var(--muted)}.hit strong{color:var(--accent);font-weight:560}
+footer{border-top:1px solid var(--line);padding-top:16px;font-size:13px}footer a{color:var(--green)}
+#empty{margin:35px 0}#empty button{color:var(--green);text-decoration:underline}
+@media(max-width:860px){
+ main{padding:27px 0}.headline{display:block}.search{width:100%;margin-top:17px}
+ .tools{gap:8px;margin-top:16px}.course{margin:22px 0 35px}section{grid-template-columns:1fr;gap:10px;padding-top:16px}
+ .section{padding-top:4px}.section::before{top:6px}.section p{margin-top:4px}.lesson{gap:14px}
+}
+@media(max-width:540px){
+ .course-head,.course-head>div{gap:4px}.course-head>div{display:grid}
+ h2{font-size:22px}.book{font-size:13px;padding:9px 11px}.open b{font-size:16px}.open span{font-size:14px}
+ .lesson{display:grid;grid-template-columns:1fr auto;gap:0;padding:0 13px}.open{grid-column:1/-1;padding:12px 0 2px}
+ .native{padding:4px 0 9px}.lesson small{align-self:start;padding:4px 0}.hit{grid-template-columns:20px 1fr;gap:1px 5px;padding:6px 10px}
+ .hit span{grid-column:2}.hits{margin:0 12px 12px}nav button{padding:4px 10px}.note{margin-top:9px}
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--base:#10211e;--ink:#e5f1e9;--paper:#1b302c;--line:#354a46;--green:#80ddc5;--muted:#afc4bf;--focus:#f5bb80}
+ .course:nth-child(even){--accent:#b0c7fc}.book,nav button[aria-pressed=true]{color:#10211e}.search{border-color:var(--line)}
+}
+@media print{.tools,.search,.native,.book,footer{display:none}main{width:100%;padding:0}article{break-inside:avoid}}
+</style></head>
+<body><main id="top">
+<header><div class="headline"><div><h1>$title</h1><p>选一${unit}看导图，搜索知识点直达详解。点开 Xmind 主题的备注可读详细说明。</p></div>
+<label class="search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+<input type="search" aria-label="搜索课程、概念或结论" placeholder="搜索课程、概念或结论" autocomplete="off"></label></div>
+$focus<div class="tools"><nav aria-label="按课程筛选"><button data-course="" aria-pressed="true">全部</button>$tabs</nav>
+<output aria-live="polite">$count $unit · $points 个知识点</output></div></header>
+<div id="list">$courses</div>
+<div id="empty" hidden>没有找到匹配内容。试试更短的关键词，或<button>清除筛选</button></div>
+<footer><span>在 Xmind 总图中点链接查看分图，再点中心主题的链接返回总览。</span><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<script>
+const field=document.querySelector("input"), out=document.querySelector("output"), empty=document.querySelector("#empty");
+const all=(s,r=document)=>Array.from(r.querySelectorAll(s)), buttons=all("nav button");
+const normalize=s=>s.normalize("NFKC").toLowerCase().replace(/\s+/g,"").replace(/第0+(\d)/g,"第$$1");
+const courses=all(".course").map(el=>({el,sections:all("section",el).map(sec=>({sec,cards:all("article",sec).map(card=>({
+ card,title:normalize(el.querySelector("h2").textContent+sec.querySelector(".section").textContent+card.querySelector(".open").textContent),
+ box:card.querySelector(".hits"),links:all(".hit",card).map(a=>({a,terms:normalize(a.dataset.question+a.textContent)}))
+}))}))}));
+let scope="";
+function filter(){
+ const search=normalize(field.value);let num=0,hits=0;
+ buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.course===scope)));
+ for(const {el,sections} of courses){
+  const active=!scope||scope===el.dataset.index;
+  let seen=0;
+  for(const {sec,cards} of sections){
+   let n=0;
+   for(const {card,title,box,links} of cards){
+    let count=0;
+    for(const {a,terms} of links){
+     const show=active&&!!search&&terms.includes(search);
+     a.hidden=!show;if(show)count++;
+    }
+    box.hidden=!count;card.hidden=!active||(!count&&!title.includes(search));
+    if(!card.hidden){n++;hits+=search?count:links.length}
+   }
+   sec.hidden=!n;seen+=n;
+  }
+  el.hidden=!seen;num+=seen;
+ }
+ empty.hidden=!!num;out.textContent=num+" $unit · "+hits+(search?" 个知识点匹配":" 个知识点");
+}
+buttons.forEach(b=>b.onclick=()=>{scope=b.dataset.course;filter()});
+field.oninput=filter;empty.querySelector("button").onclick=()=>{field.value="";scope="";filter();field.focus()};
+window.addEventListener("pageshow",filter);filter();
+</script></body></html>

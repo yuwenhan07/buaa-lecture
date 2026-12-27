@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂精华包</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --ink:#1d1f23; --muted:#5f6670; --line:#e3e1da;
+  --accent:#2f5d8a; --accent-soft:#e6eef7;
+  --slide:#2f5d8a; --board:#2e7d5b; --oral:#8a5a1f; --ai:#7a3e9d; --warn:#b3412e;
+  --slide-bg:#e6eef7; --board-bg:#e3f2ea; --oral-bg:#f6ecdf; --ai-bg:#f1e6f7; --warn-bg:#fbe9e5;
+  --seg-main:#7da2c8; --seg-extra:#d9a75a; --seg-admin:#b9b6ad; --seg-next:#8cbf9f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181b; --panel:#1e2125; --ink:#e7e5df; --muted:#9aa1aa; --line:#30343a;
+    --accent:#8db6e0; --accent-soft:#22303f;
+    --slide:#8db6e0; --board:#7fcca6; --oral:#e0b27a; --ai:#c9a0e3; --warn:#f08c78;
+    --slide-bg:#22303f; --board-bg:#1f3329; --oral-bg:#352a1c; --ai-bg:#2f2338; --warn-bg:#3a221d;
+    --seg-main:#4f7aa6; --seg-extra:#a77d38; --seg-admin:#5a5853; --seg-next:#4f8a66;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181b; --panel:#1e2125; --ink:#e7e5df; --muted:#9aa1aa; --line:#30343a;
+  --accent:#8db6e0; --accent-soft:#22303f;
+  --slide:#8db6e0; --board:#7fcca6; --oral:#e0b27a; --ai:#c9a0e3; --warn:#f08c78;
+  --slide-bg:#22303f; --board-bg:#1f3329; --oral-bg:#352a1c; --ai-bg:#2f2338; --warn-bg:#3a221d;
+  --seg-main:#4f7aa6; --seg-extra:#a77d38; --seg-admin:#5a5853; --seg-next:#4f8a66;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;max-width:1360px;margin:0 auto;padding:24px 24px 80px}
+main{min-width:0}
+aside{position:sticky;top:16px;align-self:start}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.player video{width:100%;border-radius:8px;background:#000;display:block}
+.player .now{font-size:13px;color:var(--muted);margin-top:8px}
+.player .hint{font-size:12px;color:var(--muted);margin-top:4px}
+nav.toc{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+nav.toc a{display:block;padding:3px 0;text-decoration:none}
+header h1{font-size:26px;line-height:1.35;margin:0 0 6px}
+header .meta{color:var(--muted);font-size:14px}
+section{margin-top:36px}
+section > h2{font-size:20px;margin:0 0 4px}
+section > .lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.t{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:0 8px;font:12px/20px ui-monospace,Menlo,monospace;cursor:pointer;vertical-align:1px;white-space:nowrap}
+.t:hover{background:var(--accent-soft)}
+.t::before{content:"▶";font-size:9px}
+.src{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;line-height:20px;margin-right:4px;vertical-align:1px;white-space:nowrap}
+.src.slide{background:var(--slide-bg);color:var(--slide)}
+.src.board{background:var(--board-bg);color:var(--board)}
+.src.oral{background:var(--oral-bg);color:var(--oral)}
+.src.ai{background:var(--ai-bg);color:var(--ai)}
+.src.warn{background:var(--warn-bg);color:var(--warn)}
+.legend{font-size:13px;color:var(--muted)}
+.signal{border-left:4px solid var(--warn);background:var(--warn-bg)}
+.signal ul{margin:6px 0 0;padding-left:20px}
+.signal li{margin:4px 0}
+.quote{border-left:3px solid var(--oral);padding:2px 0 2px 10px;color:var(--ink);margin:8px 0;background:transparent}
+.quote small{color:var(--muted)}
+.row{margin:8px 0}
+.row > b{display:inline-block;min-width:5.5em;color:var(--muted);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 8px}
+.timeline{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
+.timeline div{height:100%;border-right:1px solid var(--bg)}
+.timeline div:hover{filter:brightness(1.12)}
+.seg-main{background:var(--seg-main)} .seg-extra{background:var(--seg-extra)} .seg-admin{background:var(--seg-admin)} .seg-next{background:var(--seg-next)}
+.tl-axis{display:flex;justify-content:space-between;font:12px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:4px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:8px}
+.tl-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tl-tip{font-size:13px;color:var(--muted);min-height:22px;margin-top:4px}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;line-height:20px;white-space:nowrap}
+.tag.deep{background:var(--slide-bg);color:var(--slide)}
+.tag.light{background:var(--line);color:var(--muted)}
+.tag.flash{background:var(--warn-bg);color:var(--warn)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.pages .evid,.figs .evid{margin:10px 0 0}
+.evid.narrow img{max-width:min(100%,560px)}
+.tag.hot{background:var(--warn);color:#fff}
+.evid{margin-top:10px}
+.evid img{max-width:100%;border-radius:6px;border:1px solid var(--line);display:block}
+.evid figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+details{margin-top:8px}
+details summary{cursor:pointer;color:var(--accent);font-size:14px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;margin:12px 0}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.step.ai .n{background:var(--ai-bg);color:var(--ai)}
+.step .why{color:var(--muted);font-size:14px}
+.q{counter-increment:q}
+.q h4{margin:0 0 6px;font-size:15px}
+.q h4::before{content:"Q" counter(q) "  ";color:var(--accent)}
+.quiz{counter-reset:q}
+.katex{font-size:1.05em}
+.row,.quote,.card h4,.step > div,.signal li{overflow-x:auto;overflow-y:hidden}
+.step > div{min-width:0}
+.mathblock{overflow-x:auto;padding:4px 0}
+.muted{color:var(--muted)}
+.compare td:first-child{color:var(--warn)}
+.compare td:nth-child(2){color:var(--board)}
+@media (max-width: 1000px){
+  .wrap{grid-template-columns:minmax(0,1fr);padding:0 16px 60px}
+  aside{min-width:0}
+  aside{position:sticky;top:0;z-index:5;order:-1;margin:0 -16px;padding:8px 16px;background:var(--bg)}
+  .player{padding:8px}
+  .player .hint, nav.toc{display:none}
+  .grid2,.figs{grid-template-columns:1fr}
+  header{margin-top:12px}
+}
+.lab{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.lab label{display:block;margin:10px 0}
+.lab select{max-width:100%;padding:6px 12px;background:var(--panel);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:8px}
+.option{display:block;width:100%;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-align:left;font:inherit;cursor:pointer;overflow:auto}
+.option:hover,.option[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+small.muted{display:inline-block}
+figure{margin:8px 0}
+article,section{scroll-margin-top:16px;overflow-wrap:anywhere}
+.timeline button{border:0;padding:0;cursor:pointer}
+button.t{line-height:26px}
+@media(max-width:1000px){article,section{scroll-margin-top:calc(56.25vw + 90px)}.player video{max-height:32vh}}
+</style>
+<!--map-assets-->
+<style>
+#lesson-head{grid-column:1/-1;min-width:0}
+#lesson-head #mindmap{margin-bottom:0}
+.wrap:has(#lesson-head) main section:first-child{margin-top:0}
+@media(max-width:1000px){
+  #lesson-head{order:-2}
+  .wrap:has(#lesson-head){gap:14px}
+  .wrap:has(#lesson-head) aside{position:sticky;top:0}
+  .wrap:has(#lesson-head) :is(article,section,.lab){scroll-margin-top:min(calc(56.25vw + 100px),calc(32vh + 106px))}
+}
+@media(max-width:520px){.pages{grid-template-columns:minmax(0,1fr)}.card{padding:13px}.step{gap:6px;grid-template-columns:24px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main id="main"></main>
+<aside>
+<div class="player">
+<video id="v" controls preload="metadata" playsinline></video>
+<div class="now" id="now">点击页面中的时间跳转</div>
+<div class="hint" id="vhint"></div>
+</div>
+<nav class="toc" id="toc"></nav>
+</aside>
+</div>
+
+<script src="pack.js"></script>
+<script>
+// Renderer for window.PACK (defined in pack.js). Schema: see the skill's references/pack-schema.md.
+const P = window.PACK;
+const ERR = [];
+const fmt = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); };
+const chip = t => {
+  if (!(t >= 0 && t <= P.meta.duration)) ERR.push(`time out of range: ${t}`);
+  return `<button type="button" class="t" data-t="${t}">${fmt(t)}</button>`;
+};
+const chips = ts => (ts || []).map(chip).join(" ");
+const figure = x => {
+  const [path, cap] = typeof x === "string" ? ["ppt/" + x, `${P.meta.pdfLabel || "课件 PDF"} 第 ${Number(x.slice(1))} 页`] : x;
+  return `<figure class="evid"><img loading="lazy" src="img/${path}.jpg" alt="${cap}"><figcaption>${cap}</figcaption></figure>`;
+};
+const KINDS = {main:"课件", extra:"课件之外", next:"下一章", admin:"事务"};
+const STATUS = {deep:"长停留", light:"短停留", flash:"闪页"};
+
+const labels = {ai:"AI 补充", oral:"老师口述整理", board:"课堂板书", slide:"课件"};
+function anchors(ids, explain=false) {
+  const entries = ids.map(id=>P.evidence[id]);
+  const parts = entries.map(e=>{
+    const name = {oral:"听讲解", slide:"看投影", board:"看板书"}[e.kind];
+    const interval = e.kind==="oral" ? ` data-end="${e.end}"` : "";
+    const jump = e.t == null ? "" : `<button class="t" type="button" data-t="${e.t}"${interval}>${name} ${fmt(e.t)}${interval?"–"+fmt(e.end):""}</button>`;
+    const fig = e.img ? `<details><summary>${e.label}</summary><figure class="evid narrow"><img loading="lazy" src="img/${e.img}" alt="${e.label}"></figure></details>` : "";
+    return jump+fig;
+  });
+  if (explain && entries.length && !entries.some(e=>e.kind==="oral"))
+    parts.push('<small class="muted">口述未定位</small>');
+  return parts.join(" ");
+}
+function statement(r,step=false){
+  return `<div class="row"><span class="src ${r.source}">${labels[r.source]}</span>${r.label?`<b>${r.label}</b>`:""}${r.text}
+  ${r.why?`<div class="why">依据　${r.why}</div>`:""} ${anchors(r.refs,step)}</div>`;
+}
+function experiment(lab,id){
+  return `<div class="lab" id="lab-topic-${id}"><span class="src ai">换个条件 · AI 练习</span>${lab.question}
+    <label>${lab.parameter} <select><option value="">先预测，再选条件</option>${lab.cases.map(r=>`<option>${r.value}</option>`).join("")}</select></label>
+    <div aria-live="polite">${lab.cases.map(r=>`<div class="row" hidden>${r.result}</div>`).join("")}</div></div>`;
+}
+document.addEventListener("change",e=>{
+  if(e.target.matches(".lab select")) e.target.closest(".lab").querySelectorAll(".row").forEach((r,i)=>r.hidden=i+1!==e.target.selectedIndex);
+});
+window.addEventListener("pageshow",()=>document.querySelectorAll(".lab select").forEach(s=>s.dispatchEvent(new Event("change",{bubbles:true}))));
+function studyView(){
+  let h = `<section id="s-cards"><h2>精讲与推导</h2>${P.cards.map(c=>`
+    <article id="topic-${c.id}" class="card"><h3>${c.title}</h3>${c.rows.map(r=>statement(r)).join("")}
+    ${c.steps.length?`<details class="derivation"><summary>逐步推导 · ${c.steps.length} 步</summary>
+    ${c.steps.map((r,i)=>`<div class="step ${r.source}"><div class="n">${i+1}</div><div>${statement(r,true)}</div></div>`).join("")}</details>`:""}
+    ${c.experiment?experiment(c.experiment,c.id):""}
+    ${c.trap?`<div class="mm-trap"><b>易错点 · AI 提醒</b>${c.trap}</div>`:""}
+    ${P.quiz.map((q,i)=>q.topic===c.id ? `<a class="mm-quiz" href="#quiz-${i+1}">做自测 ${i+1} →</a>`:"").join("")}
+    ${P.tree?'<a class="mm-back" href="#mindmap">↑ 回到思维导图</a>':""}
+    </article>`).join("")}</section>`;
+  if (P.quiz.length) h+=`<section id="s-quiz"><h2>检验理解</h2><p class="lead">AI 编题与解析 · 先作答，卡住时再看提示。</p>
+  <div class="quiz">${P.quiz.map((q,i)=>`<article id="quiz-${i+1}" class="card q"><h4>${q.q}</h4>
+  ${(q.options||[]).map((o,j)=>`<button type="button" class="option" data-q="${i}" data-option="${j}" aria-pressed="false">${String.fromCharCode(65+j)}　${o.text}</button>`).join("")}
+  <div aria-live="polite">${(q.options||[]).map(o=>`<div class="row feedback" hidden><span class="src ${o.correct?"board":"warn"}">${o.correct?"正确":"再想想"}</span>${o.feedback}</div>`).join("")}</div>
+  ${q.hint?`<details><summary>提示</summary><div class="row">${q.hint}</div></details>`:""}
+  <details><summary>看答案与依据</summary><div class="row">${q.a}</div><a href="#topic-${q.topic}">回到知识卡</a> ${anchors(q.refs,true)}</details>
+  </article>`).join("")}</div></section>`;
+  if (P.notes.length) h+=`<section id="s-notes"><h2>核对说明</h2>${P.notes.map(n=>`<div class="row">${n}</div>`).join("")}</section>`;
+  return h;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".option[data-option]");
+  if (!b) return;
+  const card=b.closest(".q");
+  card.querySelectorAll(".option").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));
+  card.querySelectorAll(".feedback").forEach((el,j)=>el.hidden=j!==Number(b.dataset.option));
+});
+function render(){
+  if (!P) { ERR.push("window.PACK missing (pack.js not loaded or threw)"); return; }
+  for (const k of ["meta","overview","segments","pages","cards","quiz"]) if (!P[k]) ERR.push(`PACK.${k} missing`);
+  if (ERR.length) return;
+  const m = P.meta, kinds = {...KINDS, ...(m.kindLabels || {})};
+  document.title = m.pageTitle;
+  const v = document.getElementById("v"); v.src = m.video;
+  document.getElementById("vhint").textContent = m.videoHint || "视频只在本机可用。";
+
+  const sections = P.sections || [];
+  const extra = pos => sections.filter(s => s.after === pos).map(s => `
+<section id="${s.id}"><h2>${s.title}</h2>${s.lead ? `<p class="lead">${s.lead}</p>` : ""}${s.html}</section>`).join("");
+  sections.forEach(s => { if (!["overview","coverage","cards","quiz"].includes(s.after)) ERR.push(`section ${s.id}: bad 'after'`); });
+
+  const o = P.overview, v2 = P.version === 2;
+  const [lo,hi] = m.span || [0,m.duration], duration = hi-lo;
+  const hasSpeech = v2 && Object.values(P.evidence).some(e=>e.kind==="oral");
+  let h = `<header><h1>${m.title}</h1><div class="meta">${m.subtitle}${v2 ? " · "+fmt(lo)+" – "+fmt(hi) : ""}</div>
+<p class="legend" style="margin-top:10px">${v2 ? (hasSpeech ? "点击时间回看课堂。口述片段播完自动暂停，可继续播放原片。" : "点击时间查看课堂画面。AI 补充与课堂原文分开标注。") : `每条内容都标了来源：<span class="src slide">课件</span><span class="src board">板书</span><span class="src oral">老师口述</span><span class="src ai">AI 补充</span>。
+带 <span class="t" style="pointer-events:none">0:00</span> 的地方点一下，右侧播放器跳到原片对应位置（从该时间前 2 秒开始播）。老师口述按转写整理，保留原意，不是逐字稿。`}</p></header>
+${P.tree || ""}
+<section id="s-overview"><h2>本节主线</h2><p class="lead">${o.lead}</p>
+<div class="card">${o.lines.map(l => v2 ? statement(l) : `<div class="row"><b>${l.label}</b>${l.html} ${chips(l.t)}</div>`).join("")}</div>
+${P.signals && P.signals.length ? `<div class="card signal" id="exam"><h3>考试与作业提醒</h3><ul>${P.signals.map(s => v2 ? `<li>${statement(s)}</li>` : `<li>${s.html} ${chips(s.t)}</li>`).join("")}</ul></div>` : ""}
+</section>${extra("overview")}`;
+
+  const ticks = [0,1,2,3,4].map(i => `<span>${fmt(lo+duration*i/4)}</span>`).join("");
+  const usedKinds = [...new Set(P.segments.map(s => s[2]))];
+  const coverage = `<section id="s-coverage"><h2>课堂资料与证据</h2><details><summary>查看时间轴和课件对照 · ${P.pages.length} 条投影记录</summary><p class="legend">停留时长仅描述画面。点击色块回看原片。</p>
+<div class="card"><div class="timeline" id="timeline"></div><div class="tl-axis">${ticks}</div>
+<div class="tl-tip" id="tltip">把鼠标移到色块上查看内容</div>
+<div class="tl-legend">${usedKinds.map(k => `<span><i class="seg-${k}"></i>${kinds[k] || k}</span>`).join("")}</div></div>
+${P.board ? `<div class="card"><h3>课堂板书</h3><figure class="evid" style="margin:0"><img src="img/${P.board.img}.jpg" alt="课堂板书"><figcaption>${P.board.caption}</figcaption></figure>${P.board.rows.map(r => `<div class="row"><span class="src board">板书</span>${r}</div>`).join("")}</div>` : ""}
+<div class="tablewrap"><table><thead><tr><th>课堂页</th><th>PDF 页</th><th>内容</th><th>停留</th><th>状态</th><th></th></tr></thead><tbody>
+${P.pages.map(([p,pdf,c,s,st,t,flag]) => `<tr><td>${p}</td><td class="muted">${pdf}</td><td>${c}${flag ? ` <span class="tag hot">${flag}</span>` : ""}</td><td>${s >= 60 ? Math.round(s/60) + " 分钟" : s + " 秒"}</td><td><span class="tag ${st}">${STATUS[st] || (ERR.push(`page ${p}: bad status ${st}`), st)}</span></td><td>${chip(t)}</td></tr>`).join("")}
+</tbody></table></div>
+${P.pageLegend ? `<p class="legend" style="margin-top:8px">${P.pageLegend}</p>` : ""}
+${P.unshown ? `<div class="card"><h3>${P.unshown.title || "完整版有、课上没放的页"}</h3>${P.unshown.rows.map(r => `<div class="row"><b>${r.label}</b>${r.html}</div>`).join("")}
+${P.unshown.imgs && P.unshown.imgs.length ? `<details><summary>看这几页的原图</summary><div class="pages">${P.unshown.imgs.map(figure).join("")}</div></details>` : ""}</div>` : ""}
+</details></section>${extra("coverage")}`;
+
+  if(v2) h+=studyView();
+  else {
+  const oral = P.oral || {};
+  h += `<section id="s-cards"><h2>知识点卡片</h2><p class="lead">按讲课顺序排列。只看 PPT 的同学会漏掉的，主要是「老师口述」和「板书」那几行。</p>
+${P.cards.map(c => {
+    if (c.oral && !oral[c.oral]) ERR.push(`card "${c.title}": oral key ${c.oral} not in PACK.oral`);
+    const quotes = (oral[c.oral] || []).map(([t, text]) => `<div class="quote"><span class="src oral">老师口述</span>${text} ${chip(t)}</div>`).join("");
+    const imgs = c.imgs || [];
+    return `<div class="card"><h3>${c.title} ${(c.tags || []).map(x => `<span class="tag hot">${x}</span>`).join(" ")}</h3>
+<div>${chips(c.t)}</div>
+<div class="row"><span class="src slide">课件</span>${c.slide}</div>
+${c.pre ? `<div class="row"><span class="src slide">前置</span>${c.pre}</div>` : ""}
+${c.board ? `<div class="row"><span class="src board">板书</span>${c.board} ${c.boardT != null ? chip(c.boardT) : ""}</div>` : ""}
+${quotes}
+${c.ai ? `<div class="row"><span class="src ai">AI 补充</span>${c.ai}</div>` : ""}
+${imgs.length ? `<details><summary>看课件与投影（${imgs.length} 页）</summary><div class="pages">${imgs.map(figure).join("")}</div></details>` : ""}</div>`;
+  }).join("")}</section>${extra("cards")}`;
+
+  h += `<section id="s-quiz"><h2>自测</h2><p class="lead">先做再看答案。做错的题，可按答案所附时间回看相关课堂片段。</p>
+<div class="quiz">${P.quiz.map(x => `<div class="card q"><h4>${x.q}</h4><details><summary>看答案</summary><div class="row">${x.a} ${chip(x.t)}</div></details></div>`).join("")}</div>
+</section>${extra("quiz")}`;
+  }
+  document.getElementById("main").innerHTML = h + coverage;
+
+  if(P.tree){
+    const head=document.createElement("div");head.id="lesson-head";
+    head.append(document.querySelector("#main header"),document.getElementById("mindmap"));
+    document.querySelector(".wrap").prepend(head);
+  }
+  const nav = [...(P.tree?[["mindmap","课堂思维导图"]]:[]),["s-overview","本节主线"], ...(P.signals && P.signals.length ? [["exam","考试与作业信号"]] : []),
+    ...sections.filter(s => s.after === "overview").map(s => [s.id, s.nav || s.title]),
+    ...sections.filter(s => s.after === "coverage").map(s => [s.id, s.nav || s.title]), ["s-cards",v2?"精讲与推导":"知识点卡片"],
+    ...sections.filter(s => s.after === "cards").map(s => [s.id, s.nav || s.title]), ...(P.quiz.length?[["s-quiz","自测"]]:[]),
+    ...sections.filter(s => s.after === "quiz").map(s => [s.id, s.nav || s.title]), ...(P.notes?.length?[["s-notes","核对说明"]]:[]), ["s-coverage","课堂资料与证据"]];
+  document.getElementById("toc").innerHTML = nav.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("");
+
+  const tl = document.getElementById("timeline"), tip = document.getElementById("tltip");
+  let last = lo;
+  P.segments.forEach(([a,b,k,label]) => {
+    if (a !== last) ERR.push(`segment gap/overlap at ${fmt(last)}–${fmt(a)}`);
+    if (!kinds[k]) ERR.push(`segment ${label}: unknown kind ${k}`);
+    last = b;
+    const d = document.createElement("button");
+    d.className = "seg-" + k; d.style.width = ((b-a)/duration*100) + "%";
+    d.title = `${fmt(a)}–${fmt(b)} ${label}`; if(k !== "admin") d.dataset.t = a; else d.disabled=true;
+    d.setAttribute("aria-label",d.title);
+    d.addEventListener("mouseenter", () => tip.textContent = `${fmt(a)}–${fmt(b)}　${label}`);
+    tl.appendChild(d);
+  });
+  if(v2) document.querySelectorAll("[data-t]:not([data-seek])").forEach(b=>b.dataset.seek=b.dataset.t);
+  if (Math.abs(last - hi) > 5) ERR.push(`segments end at ${fmt(last)}, video is ${fmt(m.duration)}`);
+}
+render();
+
+const v = document.getElementById("v"), now = document.getElementById("now");
+v.addEventListener("error",()=>{now.textContent="未能加载原片，请检查录像路径。"});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-t]"); if (!el) return;
+  const t = Number(el.dataset.t);
+  stopAt = Number(el.dataset.end || 0);
+  v.currentTime = Number(el.dataset.seek ?? (P.version===2 ? t : Math.max(0, t-2))); v.play().catch(()=>{now.textContent="无法播放，请检查原片位置与格式。"});
+  now.textContent = "正在播放 " + fmt(t) + " 附近";
+});
+let stopAt = 0, timer;
+function monitorSpeech(){
+  clearTimeout(timer);
+  if (!stopAt || v.seeking || v.paused) return;
+  if (v.currentTime >= stopAt) {
+    const end = stopAt;
+    stopAt = 0;
+    v.pause();
+    now.textContent = "讲解结束 · " + fmt(end) + "　可继续播放";
+    return;
+  }
+  timer = setTimeout(monitorSpeech, Math.max(15, (stopAt-v.currentTime)*1000/v.playbackRate));
+}
+for(const name of ["playing","seeked","ratechange","pause","timeupdate"]) v.addEventListener(name, monitorSpeech);
+v.addEventListener("timeupdate", () => {
+  if (!v.paused) now.textContent = "当前 " + fmt(v.currentTime); });
+
+window.addEventListener("DOMContentLoaded", async () => {
+  if (window.renderMathInElement) renderMathInElement(document.body, {delimiters:[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}], throwOnError:false});
+  else ERR.push("KaTeX failed to load (offline?)");
+  if (!location.search.includes("check")) return;
+  // Self-check used by `lp.py check`: open everything, load every image, then measure.
+  document.querySelectorAll("details").forEach(d => d.open = true);
+  const imgs = [...document.images];
+  imgs.forEach(i => i.loading = "eager");
+  await Promise.all(imgs.map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+  const scrollers = ".tablewrap,.row,.quote,.mathblock,.step>div,.signal li,.card h4";
+  const offenders = [...document.querySelectorAll("main *,#lesson-head *")]
+    .filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest(scrollers))
+    .slice(0, 8).map(e => e.tagName + "." + e.className);
+  document.body.dataset.check = JSON.stringify({
+    errors: ERR, katexErrors: document.querySelectorAll(".katex-error").length,
+    brokenImages: imgs.filter(i => !i.naturalWidth).map(i => i.getAttribute("src")),
+    overflow: {innerWidth, scrollWidth: document.documentElement.scrollWidth, offenders},
+    counts: {cards: P ? P.cards.length : 0, quiz: P ? P.quiz.length : 0, images: imgs.length, katex: document.querySelectorAll(".katex").length},
+  });
+});
+</script>
+</body>
+</html>

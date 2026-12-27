@@ -6,7 +6,10 @@ from pathlib import Path
 from http.client import HTTPConnection
 import unittest
 import zipfile
-from portal import server,read,finish,validate
+from concurrent.futures import ThreadPoolExecutor
+import os
+from wake import wake
+from portal import take,save,server,read,finish,validate
 from slides import pptx_text
 
 URL='https://classroom.msa.buaa.edu.cn/livingroom?tenant_code=21&course_id=11&sub_id=22'
@@ -49,6 +52,95 @@ class TestPortal(unittest.TestCase):
         self.assertEqual(read(p)['state'],'done')
         self.assertEqual(self.req(route+'/job.json')[0],404)
         with self.assertRaises(ValueError): finish(p,source)
+    def test_per_clip_maps_and_public_files(self):
+        from mapbook import read_book
+        from test_mindmap import lesson
+        p=self.root/json.loads(self.req(data=b"")[1])["id"]
+        source=p/"review.json"
+        first=lesson()
+        del first["url"]
+        first["intro"]="分段测试"
+        first["duration"]=125
+        second=dict(first,duration=120,title="第二段")
+        record=dict(version=2,url=URL,title="模拟课",clips=2,parts=[first,second])
+        source.write_text(json.dumps(record))
+        with self.assertRaises(ValueError):
+            finish(p,source)
+        self.assertFalse(list(p.glob("index*")))
+        second["duration"]=180
+        source.write_text(json.dumps(record))
+        route=finish(p,source)
+        self.assertEqual(self.req(route)[0],302)
+        self.assertEqual(read(p)["count"],6)
+        def page(name):
+            status,body=self.req(route+"/"+name)
+            self.assertEqual(status,200)
+            self.assertNotIn(b"work-only",body)
+            return body
+        self.assertIn(b"index-02.html",page("index.html"))
+        self.assertEqual(len(read_book(io.BytesIO(page("index.xmind")))),3)
+        for number in ("01","02"):
+            self.assertNotIn(b"note_play=",page("index-"+number+".html"))
+            self.assertEqual(len(read_book(io.BytesIO(page("index-"+number+".xmind")))),1)
+        for name in ["index-00.xmind","index-03.html","index-1.xmind","review.json","job.json","slides.pdf","../index.xmind"]:
+            self.assertEqual(self.req(route+"/"+name)[0],404)
+
+    def test_native_download_inside_single_page(self):
+        from test_mindmap import lesson
+        p=self.root/json.loads(self.req(data=b"")[1])["id"]
+        source=p/"review.json"
+        record=dict(lesson(),version=2,url=URL,duration=125,clips=1,intro="课堂模拟")
+        source.write_text(json.dumps(record))
+        route=finish(p,source)
+        html=self.req(route)[1]
+        self.assertIn(b"data:application/octet-stream;base64,",html)
+        self.assertTrue((p/"index.xmind").exists())
+        self.assertNotIn(b"work-only",html)
+
+    def test_web_event(self):
+        calls=[]
+        def send(thread,job):
+            calls.append(job)
+            return '已通知'
+        marker=self.root/'.submitted'
+        self.req()
+        self.req(data=b'invalid')
+        self.assertFalse(marker.exists())
+        first=json.loads(self.req(data=b'')[1])
+        self.assertTrue(marker.exists())
+        before=marker.stat().st_mtime_ns
+        self.req()
+        self.req('/task/'+first['id'])
+        self.assertEqual(marker.stat().st_mtime_ns,before)
+        with ThreadPoolExecutor(5) as pool:
+            list(pool.map(lambda _:wake(self.root,'test',send),range(5)))
+        self.assertEqual(calls,[first['id']])
+        second=json.loads(self.req(data=b'')[1])
+        self.assertIsNone(take(self.root,True,second['id']))
+        self.assertEqual(take(self.root,True,first['id'])['id'],first['id'])
+        wake(self.root,'test',send)
+        self.assertEqual(len(calls),1)
+        save(self.root/first['id']/'job.json',dict(first,state='done'))
+        wake(self.root,'test',send)
+        self.assertEqual(calls,[first['id'],second['id']])
+    def test_dispatch(self):
+        self.assertIsNone(take(self.root,True))
+        self.assertFalse(json.loads(self.req()[1])['automatic'])
+        first,second=[json.loads(self.req(data=b'')[1]) for _ in range(2)]
+        with ThreadPoolExecutor(6) as pool:
+            results=list(pool.map(lambda _: take(self.root,True),range(6)))
+        self.assertEqual([x['id'] for x in results if x],[first['id']])
+        path=self.root/first['id']
+        route='/api/retry/'+first['id']
+        self.assertEqual(self.req(route,b'')[0],400)
+        save(path/'job.json',dict(first,state='login'))
+        self.assertEqual(self.req(route,b'',Origin='https://example.org')[0],403)
+        self.assertEqual(self.req(route,b'')[0],200)
+        self.assertEqual(take(self.root,True)['attempt'],2)
+        os.utime(path/'job.json',(1,1))
+        self.assertEqual(take(self.root,True)['id'],second['id'])
+        self.assertEqual(read(path)['state'],'failed')
+
     def test_deck(self):
         data=io.BytesIO()
         with zipfile.ZipFile(data,'w') as z:

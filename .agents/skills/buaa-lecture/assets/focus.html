@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>$title · 专题选读</title>
+<style>
+:root{--bg:#faf9f6;--panel:white;--ink:#17363a;--line:#d8e3df;--accent:#106656;--muted:#506667;--warm:#8f5016}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+main{width:min(1170px,90%);margin:0 auto;padding:27px 0 46px}
+nav,footer{display:flex;align-items:baseline;gap:9px 28px;flex-wrap:wrap;justify-content:space-between;color:var(--accent);font-weight:560;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(26px,3.1vw,38px)/1.35 "Songti SC",serif;margin:19px 0 7px;text-wrap:balance}
+header p{font-size:17px;max-width:50em;margin-bottom:22px}
+section{display:grid;grid-template-columns:minmax(190px,25%) minmax(0,1fr);gap:24px 45px;border-top:1px solid var(--line);padding:26px 0}
+section>div:first-child p{font-size:15px;color:var(--muted);margin-top:5px}
+aside{display:flex;flex-wrap:wrap;gap:10px 23px;align-items:baseline;color:var(--muted);font-size:14px;margin-bottom:10px}
+aside b{font-size:17px;color:var(--accent)}
+h2,h3{font-weight:640;line-height:1.5;font-size:20px}h2{color:var(--accent)}h3 small{margin-right:14px;font:600 15px ui-monospace,monospace;color:var(--warm)}
+article{padding:0 6px 8px;scroll-margin-top:26px}article+article{padding-top:20px;margin-top:15px;border-top:1px dashed var(--line)}
+article p{margin:6px 0;white-space:pre-line}.origin{font-size:14px}
+details{margin-top:10px}summary{font-size:15px;color:var(--muted);cursor:pointer}
+.excerpt{white-space:pre-wrap;background:var(--panel);font-size:15px;line-height:1.82;padding:13px 18px;margin-top:9px;border-radius:8px}
+footer{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:760px){section{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 0}main{width:92%;padding-top:16px}header p{font-size:16px}aside{gap:4px}h2,h3{font-size:18px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121d21;--ink:#ecf4f5;--panel:#1b292c;--line:#344448;--accent:#92dec9;--muted:#b3c5c7;--warm:#f6bd85}}
+@media print{nav,footer{display:none}main{width:100%}}
+</style>$assets</head>
+<body data-focus="1"><main class="wrap" id="top">
+<nav>$back<span>专题选读 · $lessons 讲 · $points 个知识点</span></nav>
+<header><h1>$title</h1><p>$lead</p></header>
+$tree
+<aside><b>AI 串讲</b><span>$intro</span></aside>
+$body$quiz
+<footer>$back<a href="#mindmap">回到专题导图 ↑</a></footer>
+</main></body></html>

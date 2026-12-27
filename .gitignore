@@ -27,3 +27,20 @@ examples/demo.html
 *.mkv
 *.ass
 *.har
+
+# Generated notes, local sources and review files
+课堂示例/
+demo-output/
+*.xmind
+evidence.json
+learning.json
+lesson.json
+!examples/lesson.json
+pack.js
+*.aac
+*.flac
+*.avi
+*.m4v
+*.webp
+*.sqlite*
+*.cookies

@@ -1,5 +1,10 @@
-"""Single-user local queue. Only the active Skill consumes jobs and writes results."""
+"""Single-user local queue. Manual and event-driven consumers share a serialized queue."""
 import argparse
+try:
+    import fcntl
+except ImportError:
+    import msvcrt
+from contextlib import contextmanager
 import io
 import json
 import os
@@ -10,7 +15,7 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
-from online import clean, render
+from online import clean, build_files, segments
 
 HOME = Path(__file__).resolve().parents[1]
 LIMIT = 64 * 1024 * 1024
@@ -65,46 +70,85 @@ def finish(path, source):
     d=json.loads(source.read_text(encoding='utf8'))
     if job['state']=='done' or clean(d['url'])!=job['url'] or d.get('version')!=2:
         raise ValueError('任务已完成或课程不匹配')
-    refs={e['id'] for e in d['evidence'] if e['kind']!='pdf'}
-    for card in d['cards']:
-        for part in [card,*card.get('steps',[]),*([card['quiz']] if card.get('quiz') else [])]:
-            if part.get('ref') not in refs:
-                raise ValueError('每个知识点、步骤及自测都需要真实课堂时间')
-    page=render(d,source.parent)
-    output=path/'index.html'
-    with output.open('x',encoding='utf8') as f:
-        f.write(page)
-    job.update(state='done',title=d['title'],count=len(d['cards']))
+    pieces=segments(d)
+    for clip in pieces:
+        refs={e['id'] for e in clip['evidence'] if e['kind']!='pdf'}
+        for card in clip['cards']:
+            for part in [card,*card.get('steps',[]),*([card['quiz']] if card.get('quiz') else [])]:
+                if part.get('ref') not in refs:
+                    raise ValueError('每个知识点、步骤及自测都需要本片段的真实课堂时间')
+    build_files(d,path/'index.html',source.parent)
+    job.update(state='done',title=d['title'],count=sum(len(p['cards']) for p in pieces),clips=len(pieces))
     save(path/'job.json', job)
     return '/r/'+path.name
 
-def claim(root,timeout):
+ACTIVE = ('reading','writing','checking')
+
+@contextmanager
+def locked(root):
+    with (root/'.queue.lock').open('a') as file:
+        if os.name=='nt':
+            file.seek(0)
+            msvcrt.locking(file.fileno(),msvcrt.LK_LOCK,1)
+        else: fcntl.flock(file, fcntl.LOCK_EX)
+        yield
+
+def take(root, event=False, target=None):
+    with locked(root):
+        now=time.time()
+        queue=sorted(jobs(root),key=lambda item:item[1]['created'])
+        for path,j in queue:
+            if j['state'] in ACTIVE:
+                if now-(path/'job.json').stat().st_mtime<7200:
+                    return None
+                j.update(state='failed',message='超过两小时没有进度更新，请确认后重试。')
+                save(path/'job.json',j)
+        for path,j in queue:
+            if j['state']!='queued': continue
+            if target and path.name!=target: return None
+            j.update(state='reading',started=now,via='dispatch' if event else 'manual',message='')
+            save(path/'job.json',j)
+            return dict(j,folder=str(path))
+    return None
+
+def claim(root,timeout,event=False,target=None):
     deadline=time.monotonic()+timeout
     while True:
-        for path,j in reversed(list(jobs(root))):
-            if j['state']!='queued': continue
-            try:
-                (path/'claimed').touch(exist_ok=False)
-            except FileExistsError:
-                continue
-            j['state']='reading'
-            save(path/'job.json',j)
-            print(json.dumps(dict(j,folder=str(path)),ensure_ascii=False),flush=True)
+        job=take(root,event,target)
+        if job:
+            print(json.dumps(job,ensure_ascii=False),flush=True)
             return
         if time.monotonic()>=deadline: break
         (root/'.waiting').touch()
         time.sleep(1)
-    print('当前没有待处理的课堂')
+    print('没有可领取任务')
+
+def retry(root, job_id):
+    with locked(root):
+        path=root/job_id
+        if not (path/'job.json').is_file(): raise ValueError('找不到任务')
+        job=read(path)
+        age=time.time()-(path/'job.json').stat().st_mtime
+        delayed=job['state']=='queued' and job.get('notified') and age>120
+        stale=job['state'] in ACTIVE and age>7200
+        if not (delayed or stale or job['state'] in ('login','failed')): raise ValueError('当前状态不可重试')
+        job.pop('notified',None)
+        job.pop('message',None)
+        job.update(state='queued',attempt=job.get('attempt',1)+1)
+        save(path/'job.json',job)
+        return job
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
 
-    def send(self,data,status=200):
-        typ='text/html' if isinstance(data,bytes) else 'application/json'
+    def send(self,data,status=200,*,book=None):
+        typ='application/octet-stream' if book else 'text/html' if isinstance(data,bytes) else 'application/json'
         if typ=='application/json':
             data=json.dumps(data,ensure_ascii=False).encode()
         self.send_response(status)
-        for k,v in {'Content-Type':typ+'; charset=utf-8','Content-Length':str(len(data)),
+        if book:
+            self.send_header('Content-Disposition','attachment; filename="'+book+'"')
+        for k,v in {'Content-Type':typ if book else typ+'; charset=utf-8','Content-Length':str(len(data)),
                     'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
                     'X-Frame-Options':'DENY','Cache-Control':'no-store',
                     'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}.items():
@@ -124,33 +168,61 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/jobs':
             marker=root/'.waiting'
             return self.send(dict(waiting=marker.exists() and time.time()-marker.stat().st_mtime<3,
-                                  jobs=[j for _,j in jobs(root)]))
-        m=re.fullmatch('/r/('+ID+')',self.path)
+                                  automatic=self.server.automatic,
+                                  jobs=[dict(j,updated=(p/'job.json').stat().st_mtime) for p,j in jobs(root)]))
+        m=re.fullmatch('/r/('+ID+r')(?:/(index(?:-([0-9]+))?\.(?:html|xmind)))?',self.path)
         if m:
-            file=root/m[1]/'index.html'
-            if file.is_file() and read(file.parent)['state']=='done':
-                return self.send(file.read_bytes().replace(b'<div class="bar">','<div class="bar"><a href="/">＋ 新课堂</a>'.encode(),1))
+            folder=root/m[1]
+            if not (folder/'job.json').is_file(): return self.send({},404)
+            job=read(folder)
+            if job['state']!='done': return self.send({},404)
+            clips=job.get('clips',1)
+            if clips>1 and not m[2]:
+                self.send_response(302)
+                self.send_header('Location','/r/'+m[1]+'/index.html')
+                self.send_header('Content-Length','0')
+                self.end_headers()
+                return
+            if m[2] and clips<=1: return self.send({},404)
+            if m[3] and (len(m[3])>8 or not 1<=int(m[3])<=clips or f'{int(m[3]):02}'!=m[3]):
+                return self.send({},404)
+            file=folder/(m[2] or 'index.html')
+            if file.is_file() and not file.is_symlink():
+                if file.suffix=='.xmind': return self.send(file.read_bytes(),book=file.name)
+                page=file.read_bytes().replace(b'<div class="bar">','<div class="bar"><a href="/">＋ 新课堂</a>'.encode(),1)
+                if clips>1 and not m[3]:
+                    page=page.replace(b'<header>','<a href="/">＋ 新课堂</a><header>'.encode(),1)
+                return self.send(page)
         return self.send({},404)
     do_HEAD=do_GET
 
     def do_POST(self):
-        if (not self.allowed() or self.path!='/api/jobs' or self.headers.get('Origin')!='http://'+self.server.host
+        again=re.fullmatch('/api/retry/('+ID+')',self.path)
+        if (not self.allowed() or (self.path!='/api/jobs' and not again) or self.headers.get('Origin')!='http://'+self.server.host
             or self.headers.get('Content-Type')!='application/octet-stream'):
             return self.send({},403)
         try:
             n=int(self.headers.get('Content-Length','-1'))
             if not 0<=n<=LIMIT: return self.send(dict(error='文件不能超过 64 MB'),413)
+            if again:
+                if n: return self.send({},400)
+                job=retry(self.server.root,again[1])
+                (self.server.root/'.submitted').touch()
+                return self.send(job)
             url=clean(unquote(self.headers.get('X-Lesson','')))
             data=self.rfile.read(n)
             if len(data)!=n: return self.send(dict(error='上传中断'),400)
             ext=self.headers.get('X-Format','')
-            return self.send(enqueue(self.server.root,url,ext,data),201)
+            job=enqueue(self.server.root,url,ext,data)
+            (self.server.root/'.submitted').touch()
+            return self.send(job,201)
         except ValueError as e:
             return self.send(dict(error=str(e)),400)
 
-def server(root,port):
+def server(root,port,automatic=False):
     http=ThreadingHTTPServer(('127.0.0.1',port), Handler)
     http.root=root
+    http.automatic=automatic
     http.host='127.0.0.1:'+str(http.server_port)
     return http
 
@@ -159,22 +231,27 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--root',type=Path,default=Path.cwd()/'在线课堂'/'任务')
     sub=ap.add_subparsers(dest='cmd',required=True)
-    sub.add_parser('serve').add_argument('--port',type=int,default=58608)
+    serve=sub.add_parser('serve')
+    serve.add_argument('--port',type=int,default=58608)
+    serve.add_argument('--automatic',action='store_true')
     sub.add_parser('wait').add_argument('--seconds',type=int,default=900)
     sub.add_parser('list')
+    sub.add_parser('dispatch').add_argument('--id')
     new=sub.add_parser('add')
     new.add_argument('url')
     new.add_argument('--slides',type=Path)
     for name in ('stage','finish'):
         cmd=sub.add_parser(name)
         cmd.add_argument('id')
-        if name=='stage': cmd.add_argument('state',choices=STATES[1:-2]+('failed',))
+        if name=='stage':
+            cmd.add_argument('--message',default='')
+            cmd.add_argument('state',choices=STATES[1:-2]+('failed',))
         else: cmd.add_argument('source',type=Path)
     args=ap.parse_args()
     root=args.root.resolve()
     root.mkdir(parents=True,exist_ok=True)
     if args.cmd=='serve':
-        with server(root,args.port) as http:
+        with server(root,args.port,args.automatic) as http:
             print('http://'+http.host+'/',flush=True)
             http.serve_forever()
     elif args.cmd=='list':
@@ -183,14 +260,17 @@ if __name__=='__main__':
         f=args.slides
         if f and f.stat().st_size>LIMIT: ap.error('文件不能超过 64 MB')
         print(enqueue(root,args.url,f.suffix[1:].lower() if f else '',f.read_bytes() if f else b'')['id'])
+    elif args.cmd=='dispatch': claim(root,0,True,args.id)
     elif args.cmd=='wait': claim(root,args.seconds)
     else:
         if not re.fullmatch(ID,args.id): ap.error('无效任务号')
         path=root/args.id
-        if args.cmd=='finish':
-            print(finish(path,args.source.resolve()))
-        else:
-            j=read(path)
-            if j['state']=='done': ap.error('不能修改已完成任务')
-            j['state']=args.state
-            save(path/'job.json',j)
+        with locked(root):
+            if args.cmd=='finish': print(finish(path,args.source.resolve()))
+            else:
+                j=read(path)
+                if j['state']=='done': ap.error('不能修改已完成任务')
+                j.update(state=args.state,message=args.message[:180])
+                save(path/'job.json',j)
+        if args.cmd=='finish' or args.state in ('login','failed'):
+            (root/'.submitted').touch()
